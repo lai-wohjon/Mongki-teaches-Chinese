@@ -1531,12 +1531,23 @@ const MODES = {
   role:   {who:'j', zh:'商务情景', en:'Business role-play', tag:'生意华语', run:()=>pickScenario()},
   up:     {who:'j', zh:'升级表达', en:'Say it better', tag:'Expression', run:()=>vUpgrade()},
   idiom:  {who:'j', zh:'成语故事', en:'Idiom story', tag:'成语', run:()=>vIdiom()},
-  email:  {who:'j', zh:'商务邮件', en:'Write an email', tag:'Writing', run:()=>vEmail()},
-  write:  {who:'m', zh:'造句', en:'Use today’s words', tag:'Writing', run:()=>vWrite()},
-  tones:  {who:'m', zh:'听声调', en:'Tone trainer', tag:'Offline', run:()=>vTones()},
-  dict:   {who:'m', zh:'听写', en:'Dictation', tag:'Offline', run:()=>vDict()},
-  read:   {who:'m', zh:'阅读', en:'Graded reading', tag:'Reading', run:()=>vRead()}
+  email:  {who:'j', zh:'商务邮件', en:'Write an email', tag:'Writing', run:()=>{ const r = vEmail(); addQuip('email'); return r; }},
+  write:  {who:'m', zh:'造句', en:'Use today’s words', tag:'Writing', run:()=>{ const r = vWrite(); addQuip('write'); return r; }},
+  tones:  {who:'m', zh:'听声调', en:'Tone trainer', tag:'Offline', run:()=>{ const r = vTones(); addQuip('tones'); return r; }},
+  dict:   {who:'m', zh:'听写', en:'Dictation', tag:'Offline', run:()=>{ const r = vDict(); addQuip('dict'); return r; }},
+  read:   {who:'m', zh:'阅读', en:'Graded reading', tag:'Reading', run:()=>{ const r = vRead(); addQuip('read'); return r; }}
 };
+const QUIPS = {
+  email: ['j', [['邮件要短、要清楚、要有行动项。','Emails: short, clear, one action item. Like me.'],['先写结论，再写原因。','Conclusion first, reasons second. Efficiency.']]],
+  write: ['m', [['造句最好玩了！写错也没关系～','Sentence time! Mistakes are free (bananas are not).'],['用今天的新词写一句吧！','Let’s write one with today’s new words!']]],
+  tones: ['m', [['妈麻马骂！来，听一听～','mā má mǎ mà! Let’s train those ears 🙉']]],
+  dict:  ['m', [['我念，你写。不要偷看哦！','I read, you write. No peeking!']]],
+  read:  ['m', [['来读一个小故事吧。','Story time! Tap any word you don’t know.']]]
+};
+function addQuip(id){
+  const q = QUIPS[id]; if (!q || !view.firstElementChild || view.querySelector('.say')) return;
+  const l = q[1][new Date().getDate() % q[1].length]; view.firstElementChild.after(say(q[0], h('p',null, l[0]), h('p',{class:'small mute'}, l[1])));
+}
 function tileEl(id){ const m = MODES[id]; return h('button',{class:'tile', onclick:()=>{ go('use', id); }}, h('span',{class:'tag'}, m.tag), h('span',{class:'zh'}, m.zh), h('b',null, m.en), h('img',{src:T[m.who].img, alt:''})); }
 function suggestPractice(){
   const out = [], D = dl();
@@ -1714,7 +1725,7 @@ function vIdiom(){
     const learning = DECK.filter(c => c.t === 'c' && seen(c) && (stOf(c.k+'r')[0] < 10));
     const fresh = DECK.filter(c => c.t === 'c' && !seen(c) && c.L <= maxL);
     idm = {c: pick(learning.length && Math.random() < 0.4 ? learning : (fresh.length ? fresh.slice(0, 40) : DECK.filter(c => c.t === 'c').slice(0,40))), r:null, busy:true, mine:'', fb:null};
-    (async () => { try { idm.r = await ask(sysPrompt('j', `Teach the 成语 「${idm.c.h}」 (${idm.c.n}; ${idm.c.e}${idm.c.c ? '; 释义：'+idm.c.c : ''}). Be brief. Reply in English except for the Chinese fields. Reply {"zh":"2 short, simple Chinese sentences (max 45 characters total) giving its meaning and where it comes from, written for a learner at level ${dl()} of 5","origin":"ONE short sentence, max 20 words: who/where it comes from","story":"ONLY if the origin story or connection is truly interesting or surprising: 2–3 vivid English sentences, max 55 words; otherwise empty string","meaning":"max 12 words, plain English","use":"max 15 words: when a professional would say it","avoid":"max 15 words: a common misuse, or empty string","work":"ONE natural Chinese sentence (max 25 characters) that contains 「${idm.c.h}」 exactly as written","work_py":"pinyin","work_en":"English","register":"formal/neutral/casual"}`)); } catch(e){ idm.err = claudeErr(e); } idm.busy = false; render(); })();
+    (async () => { try { idm.r = await ask(sysPrompt('j', `Teach the 成语 「${idm.c.h}」 (${idm.c.n}; ${idm.c.e}${idm.c.c ? '; 释义：'+idm.c.c : ''}). Be brief. Reply in English except for the Chinese fields. Reply {"zh":"2 short, simple Chinese sentences (max 45 characters total) giving its meaning and where it comes from, written for a learner at level ${dl()} of 5","origin":"ONE short sentence, max 20 words: who/where it comes from","story":"ONLY if the origin story or connection is truly interesting or surprising: 2–3 vivid English sentences, max 55 words; otherwise empty string","meaning":"max 12 words, plain English","use":"max 15 words: when a professional would say it","avoid":"max 15 words: a common misuse, or empty string","work":"ONE natural Chinese sentence (max 25 characters) that contains 「${idm.c.h}」 exactly as written","work_py":"pinyin","work_en":"English","register":"formal/neutral/casual","j":"ONE in-character line from Jumbongki, max 20 words, dry corporate humour about this idiom (English, may include a 2-4 character Chinese phrase)","m":"ONE in-character line from Mongki, max 20 words, cheerful memory hook or vivid picture to remember it, with an emoji"}`)); } catch(e){ idm.err = claudeErr(e); } idm.busy = false; render(); })();
   }
   const c = idm.c;
   view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('button',{class:'btn soft', onclick:()=>{ idm = null; render(); }}, 'Another one')),
@@ -1725,10 +1736,11 @@ function vIdiom(){
   const r = idm.r;
   if (r){
     const row = (ic, lab, t, zh) => t ? h('div',{class:'idrow'}, h('span',{class:'idl'}, ic+' '+lab), h('span',{class:zh?'zh':''}, t)) : null;
+    if (r.j) view.append(say('j', h('p',null, r.j)));
     view.append(h('div',{class:'card idcard'},
       row('🇨🇳','中文', r.zh, true), row('📜','Origin', r.origin), row('✨','Story', r.story), row('💡','Means', r.meaning), row('🧭','Use it', r.use), row('⚠️','Careful', r.avoid || r.misuse)),
       h('div',{class:'card'}, h('div',{class:'row'}, h('span',{class:'lv'}, 'At work · '+(r.register||'')), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(r.work))), h('p',{class:'zh',style:'font-size:18px'}, ...hlSplit(r.work, c.h)), h('p',{class:'small mute'}, r.work_py), h('p',{class:'small'}, r.work_en)),
-      say('m', h('p',null,'Your turn! Write a sentence using it, about your own life or work.')),
+      say('m', r.m ? h('p',null, r.m) : null, h('p',null,'Your turn! Write a sentence using it, about your own life or work.')),
       h('textarea',{class:'txt zh', value:idm.mine, oninput:e=>idm.mine = e.target.value, placeholder:`用「${c.h}」造句…`}),
       h('button',{class:'btn tie', style:'margin-top:8px', onclick:check}, 'Check'));
     if (idm.fb) view.append(say('j', h('p',null, idm.fb.ok ? '✓ ' : '✏️ ', idm.fb.comment), idm.fb.better ? h('p',{class:'zh'}, idm.fb.better) : null));
