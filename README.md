@@ -1,5 +1,7 @@
 # Mongki Teaches Chinese 华语
 
+**Try it live: https://claude.ai/artifact/BYpaYpA5wC2LxsWjSAJCoC**
+
 A single-file, offline-first Mandarin learning web app taught by two plush monkeys, Mongki (猴宝) and Jumbongki (老猴总). Spaced repetition flashcards, word network pages, graded example sentences, pinyin everywhere, a guided tour, and a bit of monkey chatter.
 
 ## Run it
