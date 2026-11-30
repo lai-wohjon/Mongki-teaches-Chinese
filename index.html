@@ -71,7 +71,11 @@ details{background:var(--soft);border-radius:12px;padding:8px 12px;margin:8px 0}
 .say .who{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .say.j .who{color:var(--tie)}.say.m .who{color:var(--brown)}
 .hero{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;background:linear-gradient(135deg,color-mix(in srgb,var(--banana) 30%,var(--card)),var(--card));border:1px solid var(--line);border-radius:22px;padding:16px;margin:10px 0}
-.duo{display:flex;align-items:flex-end;gap:2px}
+.idcard{display:flex;flex-direction:column;gap:8px}.idrow{display:flex;gap:10px;font-size:15px;line-height:1.4}.idl{flex:0 0 84px;font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--tie);text-transform:uppercase;padding-top:2px}
+mark.hl{background:color-mix(in srgb,var(--banana) 55%,transparent);color:inherit;border-radius:6px;padding:0 3px;font-weight:700}
+.duo{display:flex;align-items:flex-end;gap:2px;cursor:pointer}
+.bcard .bicons{display:flex;flex-wrap:wrap;gap:1px;font-size:17px;margin:6px 0 8px;min-height:24px}.bcard .bnum{font-size:22px;color:var(--brown)}.bcard .feedrow{gap:8px}.bcard .feedrow .btn{flex:1;padding:10px 4px;white-space:nowrap;font-size:15px;text-align:center;justify-content:center}.bcard .feedrow{align-items:stretch}.bcard .btn[disabled]{opacity:.45}
+.bcard .bar{height:10px}
 /* flash card */
 .flash{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0;min-height:360px;display:flex;flex-direction:column;gap:10px;position:relative}
 .flash .kind{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--mute);text-transform:uppercase;padding-right:96px}
@@ -135,6 +139,7 @@ rt{font-size:.5em;font-weight:500;color:var(--mute);letter-spacing:0;line-height
 rt.t1{color:var(--t1)}rt.t2{color:var(--t2)}rt.t3{color:var(--t3)}rt.t4{color:var(--t4)}
 ruby{ruby-align:center}
 body.nopy rt{display:none}
+.idhz{display:inline-block;align-self:flex-start;background:rgba(242,191,58,.22);border:1px solid rgba(242,191,58,.6);border-radius:14px;padding:0 10px;margin:2px 0}
 .zw.zi{cursor:inherit;background:none!important}
 .tile .zh,.tile ruby{line-height:1.9}
 .zw{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:rgba(242,191,58,.35)}
@@ -732,7 +737,8 @@ function vToday(){
       h('div',{class:'row',style:'margin-top:12px'},
         total ? h('button',{class:'btn big', onclick:()=>startSession()}, '开始 Start') : h('button',{class:'btn big ban', onclick:()=>go('use')}, 'Go practise →'),
         total > 12 ? h('button',{class:'btn soft', onclick:()=>startSession(10)}, 'Just 3 min') : null)),
-    h('div',{class:'duo', onclick:feed, title:'Tap to feed Mongki a banana'}, mk('m',72), mk('j',80))));
+    h('div',{class:'duo', onclick:()=>feed('m'), title:'Tap to feed a banana'}, mk('m',72), mk('j',80))));
+  view.append(bananaCard());
   view.append(questCard());
   view.append(say(lead, h('p',null, total ? (lead === 'j' ? `Agenda: ${p.revs.length} reviews, then ${p.fresh.length} new items. Then one practice task. Efficient.` : `Reviews first, then ${p.fresh.length} new words, then we use them!`) : (lead === 'j' ? 'Cards complete. Now apply them: a role-play or a 成语 will do.' : 'All cards done! Come play in 练习 Practice 🍌'))));
   view.append(h('h2',null,'Difficulty'), dialEl(), h('p',{class:'small mute'}, LV[dl()].note));
@@ -767,11 +773,31 @@ const BANTER = [
   ['你为什么那么严肃？','Why are you so serious?','我不严肃。我只是在思考季度目标。','I am not serious. I am thinking about quarterly targets.'],
   ['今天可以不学吗？','Can I skip today?','可以。不过只学三分钟也算。','You may. But even three minutes counts.']
 ];
-function feed(){
-  const el = document.querySelector('.hero .duo .mk');
-  if (S.prof.bananas <= 0){ animate(el, 'tilt'); toast('Mongki: 没有香蕉了… Finish a session to earn bananas 🍌'); return; }
-  S.prof.bananas--; S.prof.fed++; touch('prof'); animate(el, 'hop'); confetti('🍌');
-  toast(pick(['Mongki: 好吃！谢谢！','Mongki: 香蕉万岁！','Mongki: 嗯～ yum!','Jumbongki: Expense noted.']));
+const BOND = [[0,'Strangers 陌生人'],[3,'Snack buddies 饭友'],[8,'Banana pals 好朋友'],[15,'Best friends 挚友'],[30,'Family 一家人'],[60,'Honorary 吗喽 🐒']];
+function bondIdx(n){ let i=0; BOND.forEach((b,k)=>{ if (n>=b[0]) i=k; }); return i; }
+function bananaCard(){
+  const b = S.prof.bananas, f = S.prof.fed, i = bondIdx(f), nx = BOND[i+1];
+  const pct = nx ? Math.round((f-BOND[i][0])/(nx[0]-BOND[i][0])*100) : 100;
+  const icons = Array.from({length:Math.min(b,12)}, ()=>h('span',{class:'bi'},'🍌'));
+  if (b > 12) icons.push(h('span',{class:'small mute'}, '+'+(b-12)));
+  return h('div',{class:'card bcard'},
+    h('div',{class:'row'}, h('b',null,'🍌 Banana bank'), h('span',{class:'grow'}), h('b',{class:'bnum'}, b), h('span',{class:'small mute'}, b===1?' banana':' bananas')),
+    h('div',{class:'bicons'}, icons.length ? icons : h('span',{class:'small mute'}, 'Empty! Finish a session to earn some 🍌')),
+    h('div',{class:'row feedrow'},
+      h('button',{class:'btn ban noann', disabled:b<=0, onclick:()=>feed('m')}, '🍌 Feed Mongki'),
+      h('button',{class:'btn soft noann', disabled:b<=0, onclick:()=>feed('j')}, '🍌 Feed Jumbongki')),
+    h('div',{class:'row',style:'margin-top:10px'}, h('span',{class:'small'}, h('b',null, BOND[i][1])), h('span',{class:'grow'}), h('span',{class:'small mute'}, nx ? `${nx[0]-f} more 🍌 to ${nx[1].split(' ')[0]} ${nx[1].split(' ')[1]||''}` : 'Max bond! 🎉')),
+    h('div',{class:'bar'}, h('i',{style:`width:${pct}%`})),
+    h('p',{class:'small mute',style:'margin:8px 0 0'}, 'Earn 🍌 by finishing sessions, practice tasks, daily quests and badges. Feed the monkeys to deepen your bond.'));
+}
+function feed(who='m'){
+  const el = document.querySelector('.hero .duo .mk'), name = who==='j' ? 'Jumbongki' : 'Mongki';
+  if (S.prof.bananas <= 0){ animate(el, 'tilt'); toast(name+': 没有香蕉了… Finish a session to earn bananas 🍌'); return; }
+  const before = bondIdx(S.prof.fed);
+  S.prof.bananas--; S.prof.fed++; if (who==='j') S.prof.fedJ = (S.prof.fedJ||0)+1; touch('prof'); animate(el, 'hop'); confetti('🍌');
+  toast(who==='j' ? pick(['Jumbongki: Expense noted.','Jumbongki: ……Acceptable.','Jumbongki: Morale +1.']) : pick(['Mongki: 好吃！谢谢！','Mongki: 香蕉万岁！','Mongki: 嗯～ yum!']));
+  const after = bondIdx(S.prof.fed);
+  if (after > before) banner('🍌', `Bond up: ${BOND[after][1]}`, who==='j' ? '老猴总：……谢谢。别告诉别人。' : '猴宝：我们是好朋友了！', who);
   render();
 }
 
@@ -1115,17 +1141,25 @@ function goLink(id){
 }
 function linkLabel(id){ const m = MODES[id]; return m ? m.zh + ' ' + m.en : ({today:'今天 Today', practice:'练习 Practice', library:'词库 Words', me:'我 Me'}[id] || id); }
 function charPy(ch){ const d = DICTC[ch]; return d ? d[0] : ''; }
+let DICTF = {}, DICTT = 6e7;
+/* best split by word frequency (like jieba), so 我想吃香蕉 -> 我|想|吃|香蕉, not 吃香|蕉 */
 function segment(run){
-  const out = []; let i = 0;
-  while (i < run.length){
-    let hit = null;
-    for (let L = Math.min(12, run.length - i); L >= 1; L--){
-      const w = run.substr(i, L), c = BYH[w];
-      if (c){ hit = {w, n:c.n, k:c.k}; break; }
-      const d = DICTW[w]; if (d){ hit = {w, n:d[0]}; break; }
+  const n = run.length, best = new Array(n+1).fill(-Infinity), pick = new Array(n+1).fill(1);
+  best[n] = 0;
+  for (let i = n-1; i >= 0; i--){
+    for (let L = Math.min(12, n - i); L >= 1; L--){
+      const w = run.substr(i, L), known = BYH[w] || DICTW[w];
+      if (!known && L > 1) continue;
+      const f = DICTF[w] || (known ? 300 : 1), sc = Math.log(f / DICTT) + best[i+L];
+      if (sc > best[i]){ best[i] = sc; pick[i] = L; }
     }
-    if (!hit) hit = {w:run[i], n:charPy(run[i])};
-    out.push(hit); i += hit.w.length;
+  }
+  const out = []; let i = 0;
+  while (i < n){
+    const L = pick[i], w = run.substr(i, L), c = BYH[w];
+    if (c) out.push({w, n:c.n, k:c.k});
+    else { const d = DICTW[w]; out.push({w, n: d ? d[0] : (L === 1 ? charPy(w) : '')}); }
+    i += L;
   }
   return out;
 }
@@ -1671,25 +1705,29 @@ function vUpgrade(){
 }
 
 /* ---------- 成语故事 ---------- */
+function hlSplit(t, w){ t = String(t||''); const k = t.indexOf(w); if (!w || k < 0) return [t]; return [t.slice(0,k), h('mark',{class:'hl'}, w), t.slice(k+w.length)]; }
 let idm = null;
+function idHz(c){ const el = hzEl(c, S.prof.colour); el.classList.add('zw','idhz'); el.dataset.w = c.h; el.lang = 'zh'; return el; }
 function vIdiom(){
   if (!idm){
     const D = dl(), maxL = Math.max(3, D);
     const learning = DECK.filter(c => c.t === 'c' && seen(c) && (stOf(c.k+'r')[0] < 10));
     const fresh = DECK.filter(c => c.t === 'c' && !seen(c) && c.L <= maxL);
     idm = {c: pick(learning.length && Math.random() < 0.4 ? learning : (fresh.length ? fresh.slice(0, 40) : DECK.filter(c => c.t === 'c').slice(0,40))), r:null, busy:true, mine:'', fb:null};
-    (async () => { try { idm.r = await ask(sysPrompt('j', `Teach the 成语 「${idm.c.h}」 (${idm.c.n}; ${idm.c.e}${idm.c.c ? '; 释义：'+idm.c.c : ''}). Tell its origin story in 2–3 sentences, explain the meaning, and show how a professional would use it at work (relevant to the learner). Mention a common misuse if there is one. Reply {"story":"...","meaning":"...","work":"Chinese example sentence","work_py":"pinyin","work_en":"English","misuse":"... or empty","register":"formal/neutral/casual"}`)); } catch(e){ idm.err = claudeErr(e); } idm.busy = false; render(); })();
+    (async () => { try { idm.r = await ask(sysPrompt('j', `Teach the 成语 「${idm.c.h}」 (${idm.c.n}; ${idm.c.e}${idm.c.c ? '; 释义：'+idm.c.c : ''}). Be brief. Reply in English except for the Chinese fields. Reply {"zh":"2 short, simple Chinese sentences (max 45 characters total) giving its meaning and where it comes from, written for a learner at level ${dl()} of 5","origin":"ONE short sentence, max 20 words: who/where it comes from","story":"ONLY if the origin story or connection is truly interesting or surprising: 2–3 vivid English sentences, max 55 words; otherwise empty string","meaning":"max 12 words, plain English","use":"max 15 words: when a professional would say it","avoid":"max 15 words: a common misuse, or empty string","work":"ONE natural Chinese sentence (max 25 characters) that contains 「${idm.c.h}」 exactly as written","work_py":"pinyin","work_en":"English","register":"formal/neutral/casual"}`)); } catch(e){ idm.err = claudeErr(e); } idm.busy = false; render(); })();
   }
   const c = idm.c;
   view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('button',{class:'btn soft', onclick:()=>{ idm = null; render(); }}, 'Another one')),
-    h('div',{class:'flash',style:'min-height:0'}, h('div',{class:'kind annok'}, '成语 · ', LV[c.L].zh), hzEl(c, S.prof.colour), pyEl(c), h('div',{class:'en'}, c.e),
+    h('div',{class:'flash',style:'min-height:0'}, h('div',{class:'kind annok'}, '成语 · ', LV[c.L].zh), idHz(c), pyEl(c), h('div',{class:'en'}, c.e), h('div',{class:'small mute'}, '👆 Tap the word for its character breakdown'),
       h('div',{class:'corner'}, icon('spk','Play', ()=>speakCard(c)))));
   if (idm.busy) view.append(say('j', h('p',null,'Let me tell you a story… 从前…')));
   if (idm.err) view.append(h('p',{class:'small'}, idm.err));
   const r = idm.r;
   if (r){
-    view.append(say('j', h('p',null, '📜 ', r.story), h('p',{class:'small'}, r.meaning), r.misuse ? h('p',{class:'small'}, '⚠️ ', r.misuse) : null),
-      h('div',{class:'card'}, h('div',{class:'row'}, h('span',{class:'lv'}, 'At work · '+(r.register||'')), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(r.work))), h('p',{class:'zh',style:'font-size:18px'}, r.work), h('p',{class:'small mute'}, r.work_py), h('p',{class:'small'}, r.work_en)),
+    const row = (ic, lab, t, zh) => t ? h('div',{class:'idrow'}, h('span',{class:'idl'}, ic+' '+lab), h('span',{class:zh?'zh':''}, t)) : null;
+    view.append(h('div',{class:'card idcard'},
+      row('🇨🇳','中文', r.zh, true), row('📜','Origin', r.origin), row('✨','Story', r.story), row('💡','Means', r.meaning), row('🧭','Use it', r.use), row('⚠️','Careful', r.avoid || r.misuse)),
+      h('div',{class:'card'}, h('div',{class:'row'}, h('span',{class:'lv'}, 'At work · '+(r.register||'')), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(r.work))), h('p',{class:'zh',style:'font-size:18px'}, ...hlSplit(r.work, c.h)), h('p',{class:'small mute'}, r.work_py), h('p',{class:'small'}, r.work_en)),
       say('m', h('p',null,'Your turn! Write a sentence using it, about your own life or work.')),
       h('textarea',{class:'txt zh', value:idm.mine, oninput:e=>idm.mine = e.target.value, placeholder:`用「${c.h}」造句…`}),
       h('button',{class:'btn tie', style:'margin-top:8px', onclick:check}, 'Check'));
@@ -1949,7 +1987,7 @@ async function boot(){
   for (const n of DOCS){ const v = lsGet(n); if (v) setDoc(n, n.startsWith('srs') ? {ts:v.ts||0, c:v.c||{}} : {...getDoc(n), ...v}); }
   view.replaceChildren(h('div',{class:'center',style:'margin-top:60px'}, h('div',{class:'duo',style:'justify-content:center'}, mk('m',90,'hop'), mk('j',96,'idle')), h('p',{class:'mute'}, '猴子们正在准备… The monkeys are getting ready')));
   try { BASE = await loadDeck(); } catch { view.replaceChildren(h('p',null,'Couldn’t load the word list. Refresh to try again.')); return; }
-  try { const D = await loadDict(); DICTW = D.w; DICTC = D.c; } catch {}
+  try { const D = await loadDict(); DICTW = D.w; DICTC = D.c; DICTF = D.f || {}; DICTT = D.T || 6e7; } catch {}
   rebuildDeck(BASE); render(); setSync('This device'); initAnnotator(); initPop();
   loadLevel(Math.min(dl(), 5));
   const cl = window.claude && window.claude.use ? window.claude : null;
