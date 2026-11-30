@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mongki 华语</title>
+<style>
+:root{
+  --bg:#fbf6ee; --card:#fffdf9; --ink:#2b2119; --mute:#7c6d60; --line:#eadfce; --soft:#f3eadc;
+  --brown:#8a5a2b; --banana:#f2bf3a; --tie:#c8323a; --ok:#2f8f5b; --bad:#c8323a; --warn:#b7791f;
+  --t1:#e5484d; --t2:#2f9e44; --t3:#1c7ed6; --t4:#9c36b5; --t5:#868e96;
+  --r:18px; --zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1c1713; --card:#26201b; --ink:#f3eadf; --mute:#b3a493; --line:#3a3029; --soft:#2f2721;
+  --brown:#d39a5d; --banana:#f2bf3a; --tie:#ef5b62; --ok:#53c48a; --bad:#ef5b62;
+  --t1:#ff6b6b; --t2:#51cf66; --t3:#4dabf7; --t4:#da77f2; --t5:#adb5bd;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,var(--zh);-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+.zh,[lang=zh]{font-family:var(--zh)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header.top .brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+header.top .brand img{width:30px;height:30px;object-fit:contain}
+header.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:600;white-space:nowrap}
+#sync{font-size:12px;color:var(--mute)}
+main{max-width:720px;margin:0 auto;padding:12px 16px 110px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);padding:4px 10px;border-radius:12px;cursor:pointer}
+nav.tabs button b{font-size:18px;font-family:var(--zh);font-weight:700}
+nav.tabs button[aria-current=page]{color:var(--brown);background:var(--soft)}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:18px 0 8px}h3{font-size:16px;margin:12px 0 6px}
+p{margin:6px 0}.mute{color:var(--mute)}.small{font-size:13px}.center{text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.btn{border:0;border-radius:14px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg);transition:transform .08s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:default}
+.btn.soft{background:var(--soft);color:var(--ink)}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.big{padding:14px 22px;font-size:17px}.btn.tie{background:var(--tie);color:#fff}.btn.ban{background:var(--banana);color:#2b2119}
+.btn.wide{width:100%}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.txt{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-size:17px;outline:none}
+.txt:focus{border-color:var(--brown)}
+textarea.txt{min-height:90px;resize:vertical}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-grid;place-items:center;cursor:pointer;padding:0}
+.iconbtn svg{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:50;max-width:90vw;font-size:14px}
+kbd{font:12px ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+details{background:var(--soft);border-radius:12px;padding:8px 12px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--banana);border-radius:99px;transition:width .3s}
+/* tones */
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+/* mascots */
+.mk{position:relative;display:inline-block;flex:none}
+.mk img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px rgba(60,35,10,.18))}
+.mk.hop img{animation:hop .55s ease}
+.mk.tilt img{animation:tilt .7s ease}
+.mk.wiggle img{animation:wig .6s ease}
+.mk.idle img{animation:bob 3.2s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-22%) scale(1.04,.96)}60%{transform:translateY(0) scale(.97,1.04)}}
+@keyframes tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}65%{transform:rotate(6deg)}}
+@keyframes wig{0%,100%{transform:rotate(0)}20%{transform:rotate(8deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.mk img{animation:none!important}}
+.say{display:flex;gap:10px;align-items:flex-end;margin:10px 0}
+.say .bub{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:15px;max-width:100%}
+.say.j .bub{border-color:color-mix(in srgb,var(--tie) 35%,var(--line))}
+.say .who{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.say.j .who{color:var(--tie)}.say.m .who{color:var(--brown)}
+.hero{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;background:linear-gradient(135deg,color-mix(in srgb,var(--banana) 30%,var(--card)),var(--card));border:1px solid var(--line);border-radius:22px;padding:16px;margin:10px 0}
+.duo{display:flex;align-items:flex-end;gap:2px}
+/* flash card */
+.flash{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0;min-height:360px;display:flex;flex-direction:column;gap:10px;position:relative}
+.flash .kind{font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--mute);text-transform:uppercase;padding-right:96px}
+.flash .hz{font-family:var(--zh);font-size:56px;line-height:1.15;font-weight:600;letter-spacing:.02em;word-break:keep-all}
+.flash .hz.long{font-size:38px}
+.flash .py{font-size:22px;font-weight:600}
+.flash .en{font-size:20px}
+.flash > .lv{align-self:flex-start}
+.tiles2{display:flex;flex-wrap:wrap;gap:8px}.tiles2 button{font-family:var(--zh);font-size:24px;min-width:48px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}.tiles2 button:disabled{opacity:.25}
+.built{min-height:56px;border-bottom:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:var(--zh);font-size:28px;padding:4px 0}
+.flash .corner{position:absolute;top:14px;right:14px;display:flex;gap:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:16px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.res{border-radius:14px;padding:12px 14px;background:var(--soft)}
+.res.ok{background:color-mix(in srgb,var(--ok) 13%,var(--card))}.res.no{background:color-mix(in srgb,var(--bad) 11%,var(--card))}.res.close{background:color-mix(in srgb,var(--banana) 22%,var(--card))}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grades button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 4px;cursor:pointer;font-weight:700;font-size:14px}
+.grades button small{display:block;font-weight:500;color:var(--mute);font-size:11px}
+.grades button.sug{outline:2.5px solid var(--banana)}
+/* dial */
+.dial{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.dial button{border:0;background:none;border-radius:10px;padding:8px 2px;cursor:pointer;font-size:12px;line-height:1.2;color:var(--mute)}
+.dial button b{display:block;font-family:var(--zh);font-size:15px;color:var(--ink)}
+.dial button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:118px;position:relative;overflow:hidden}
+.tile b{font-size:16px}.tile .zh{font-size:20px;font-weight:700}
+.tile img{position:absolute;right:-6px;bottom:-8px;width:58px;opacity:.95}
+.tile .tag{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:16px}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.msg.fix{align-self:flex-end;background:color-mix(in srgb,var(--banana) 22%,var(--card));color:var(--ink);font-size:14px;border:1px solid var(--line)}
+.botrow{display:flex;gap:8px;align-items:flex-end}.botrow .mk{width:38px}
+.msg.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.gl{border-bottom:1px dotted var(--mute);cursor:pointer}
+.compose{position:sticky;bottom:72px;background:var(--bg);padding:8px 0;display:flex;gap:6px;align-items:flex-end}
+.compose textarea{min-height:48px;max-height:140px}
+.lv{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--mute)}
+.list .it{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.list .it .zh{font-size:20px;min-width:72px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.conf span{position:absolute;top:-30px;font-size:22px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.tonebtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tonebtns button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 0;font-size:20px;cursor:pointer;font-weight:700}
+.sel{padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.ob{max-width:560px;margin:0 auto}
+.ob .q{font-size:20px;font-weight:700;margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+.bub,.msg,.res{line-height:1.8}
+.brand{white-space:nowrap;flex-shrink:0}
+#sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:96px}
+rt{font-size:.5em;font-weight:500;color:var(--mute);letter-spacing:0;line-height:1.15;font-family:system-ui,sans-serif}
+rt.t1{color:var(--t1)}rt.t2{color:var(--t2)}rt.t3{color:var(--t3)}rt.t4{color:var(--t4)}
+ruby{ruby-align:center}
+body.nopy rt{display:none}
+.zw.zi{cursor:inherit;background:none!important}
+.tile .zh,.tile ruby{line-height:1.9}
+.zw{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:rgba(242,191,58,.35)}
+.zw:hover{background:rgba(242,191,58,.22)}
+body:not(.nopy) .zw{margin:0 .5px}
+body.nopy .zw{border-bottom:1px dotted rgba(138,90,43,.35)}
+.navlink{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--brown);background:var(--card);color:var(--brown);border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin:0 2px}
+#peek{position:fixed;inset:0;z-index:60;pointer-events:none}
+#peek .ov{position:absolute;inset:0;background:rgba(43,33,25,.35);opacity:0;transition:opacity .2s}
+#peek .sheet{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(100%);transition:transform .22s;max-height:82vh;overflow:auto}
+#peek.on{pointer-events:auto}#peek.on .ov{opacity:1}#peek.on .sheet{transform:none}
+#peek .grab{width:42px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+#peek .sheet-big{font-size:44px;line-height:1.1}
+#peek .py{font-size:20px;font-weight:700;margin:2px 0}
+#peek .en{font-size:16px;margin:4px 0 8px}
+#peek .chars{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#peek .cbtn{display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:6px 10px;font:inherit;cursor:pointer;min-width:58px}
+#peek .cbtn b{font-size:22px}
+#peek .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px}
+#peek .facts div{display:flex;flex-direction:column;background:var(--soft);border-radius:10px;padding:6px 10px}
+.wbig{font-size:54px;line-height:1.1}.wpage .py{font-size:22px;font-weight:700;margin:2px 0}.wpage .en{font-size:17px;margin:4px 0 8px}
+.wpage .chars{display:flex;gap:8px;flex-wrap:wrap}.wpage .cbtn{display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:6px 10px;font:inherit;color:inherit;cursor:pointer;min-width:58px}.wpage .cbtn b{font-size:22px}
+.tourcard{display:flex;gap:10px;align-items:center;border:2px solid var(--banana,#f2b01e);background:color-mix(in srgb,var(--banana,#f2b01e) 14%,var(--card))}
+.tut-hl{outline:3px solid var(--banana,#f2b01e);outline-offset:3px;border-radius:12px;animation:tp 1s ease-in-out infinite}@keyframes tp{50%{outline-color:transparent}}
+#tut{position:fixed;left:0;right:0;bottom:78px;max-width:560px;margin:0 auto;z-index:60;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+#tut .tbub{display:flex;gap:10px;align-items:flex-start}#tut .who,#pop .who{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}#tut .tbub.j .who{color:#b23}
+#pop{position:fixed;bottom:96px;z-index:55;display:flex;gap:8px;align-items:flex-end;max-width:84vw;transition:transform .35s ease,opacity .35s;opacity:0}
+#pop.side-l{left:8px;transform:translateX(-120%)}#pop.side-r{right:8px;flex-direction:row-reverse;transform:translateX(120%)}#pop.on{transform:none;opacity:1}
+#pop .pbub{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.16)}#pop .pbub.j{border-color:#d99}
+#pyt{border:1.5px solid var(--line);background:var(--card);border-radius:999px;font:inherit;font-size:13px;font-weight:800;padding:3px 9px;cursor:pointer;color:var(--ink)}
+#pyt[aria-pressed="false"]{opacity:.5}
+.mk[data-lore]{cursor:pointer}
+.teach{display:flex;gap:10px;width:100%}
+.teach button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:10px 6px;font:inherit;cursor:pointer}
+
+.ach{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);z-index:80;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;transition:transform .3s}
+.ach.on{transform:translate(-50%,0)}.ach .ic{font-size:28px}.ach .small{color:inherit;opacity:.8}
+.quest .q{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.quest .q .bar{flex-basis:100%;margin:0}
+.ck{width:20px;height:20px;border:2px solid var(--line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.q.ok .ck{background:var(--ok);border-color:var(--ok)}
+.rank{display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.rank .ri{font-size:26px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 4px 8px;font:inherit;cursor:pointer;text-align:center;opacity:.6}
+.badge.on{opacity:1;border-color:var(--banana);background:color-mix(in srgb,var(--banana) 14%,var(--card))}
+.badge .bi{font-size:28px}.badge .bar{width:80%}.bi2{font-size:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="art/mongki.webp" alt="">Mongki <span class="zh">华语</span></div>
+  <div class="sp"></div>
+  <span id="sync"></span>
+  <button id="pyt" aria-pressed="true" title="Show or hide the small pinyin">拼</button>
+  <span class="pill" id="streak" title="Day streak">🍌 0</span>
+</header>
+<main id="view"></main>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="today"><b>今天</b>Today</button>
+  <button data-tab="use"><b>练习</b>Practice</button>
+  <button data-tab="lib"><b>词库</b>Words</button>
+  <button data-tab="me"><b>我</b>Me</button>
+</nav>
+<script>
+{
+/* ---------- tiny DOM helpers ---------- */
+{ const ap = Element.prototype.append; Element.prototype.append = function(...a){ return ap.apply(this, a.filter(x => x != null && x !== false)); }; }
+const $ = s => document.querySelector(s);
+const view = $('#view');
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  if (props) for (const [k,v] of Object.entries(props)){
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'style') el.setAttribute('style', v);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k in el && typeof v !== 'string') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(3)) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const ICON = {
+  spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>',
+  slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><text x="15" y="17" font-size="9" fill="currentColor" stroke="none">½</text></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12 20 4l-6 16-3-7z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5 8 12l7 7"/></svg>'
+};
+const icon = (name, label, onclick) => h('button', {class:'iconbtn', 'aria-label':label, title:label, onclick, html:ICON[name]});
+let toastT;
+function toast(msg){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const t = h('div',{class:'toast',role:'status'},msg); document.body.append(t); clearTimeout(toastT); toastT=setTimeout(()=>t.remove(),2800); }
+const pad = n => String(n).padStart(2,'0');
+const DAY = 864e5;
+const dayKey = (t=Date.now()) => { const d = new Date(t - 4*36e5); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const endOfDay = () => { const d = new Date(Date.now() - 4*36e5); d.setHours(0,0,0,0); return d.getTime() + DAY + 4*36e5; };
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const hash = s => { let x=5381; for (const c of s) x=((x<<5)+x+c.charCodeAt(0))|0; return (x>>>0).toString(36); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isCJK = s => /[\u3400-\u9fff]/.test(s);
+const normEn = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let p=Array.from({length:n+1},(_,i)=>i); for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+
+/* ---------- levels + teachers ---------- */
+const LV = [null,
+  {zh:'很简单', en:'Very easy', note:'HSK 1–2 · survival words, greetings, numbers'},
+  {zh:'简单',   en:'Easy',      note:'HSK 3–4 · everyday conversation'},
+  {zh:'中等',   en:'Medium',    note:'HSK 5–6 · opinions, work talk, first 成语'},
+  {zh:'难',     en:'Hard',      note:'HSK 7–9 core · business register, common 成语'},
+  {zh:'专家',   en:'Expert',    note:'HSK 7–9 advanced · formal writing, rarer 成语'}];
+const TYPE = {w:'词语', c:'成语', b:'生意华语'};
+const T = {
+  m:{name:'Mongki', zh:'猴宝', img:'art/mongki.webp', cls:'m', voice:'zh-CN-XiaoxiaoNeural'},
+  j:{name:'Jumbongki', zh:'老猴总', img:'art/jumbo.webp', cls:'j', voice:'zh-CN-YunyangNeural'}
+};
+const ownerOf = c => (c.t === 'b' || c.t === 'c' || c.L >= 4) ? 'j' : 'm';
+function mk(who, size=64, anim='idle', lore=false){ const el = h('div',{class:'mk '+anim, style:`width:${size}px`}, h('img',{src:T[who].img, alt:T[who].name, draggable:'false'})); if (lore){ el.dataset.lore = who; el.title = 'Who is '+T[who].name+'?'; el.addEventListener('click', e => { e.stopPropagation(); showLore(who); }); } return el; }
+function say(who, ...content){ return h('div',{class:'say '+T[who].cls}, mk(who, 52, 'idle', true), h('div',{class:'bub'}, h('div',{class:'who'}, T[who].name), ...content)); }
+function animate(el, a){ if (!el) return; el.classList.remove('hop','tilt','wiggle','idle'); void el.offsetWidth; el.classList.add(a); setTimeout(()=>{ el.classList.remove(a); el.classList.add('idle'); }, 800); }
+function confetti(chars='🍌✨🍌🎉'){ const c = h('div',{class:'conf'}); for (let i=0;i<18;i++) c.append(h('span',{style:`left:${Math.random()*100}vw;animation-delay:${Math.random()*.5}s`}, pick([...chars]))); document.body.append(c); setTimeout(()=>c.remove(), 2400); }
+/* what the monkeys say: short, varied, by situation. [zh, en] */
+const LINES = {
+  m:{
+    ok:[['对了！','Yes!'],['好棒！','Nice one!'],['厉害！','Steady!'],['完全正确！','Spot on!'],['太好了！','Shiok!'],['你很会嘛！','Look at you go!'],['对了！Yayyy～','Yayyy, correct!'],['你比我还聪明，huwee…','Smarter than me, huwee…']],
+    close:[['差一点点！','So close!'],['声调再看看～','Check the tones~'],['几乎对了！','Almost there!']],
+    no:[['没关系，再来！','No worries, again!'],['猴子也会掉下树～','Even monkeys fall out of trees~'],['记住它，下次就会了','Got it now, next time for sure'],['慢慢来','Take it slow'],['呜…huwee…没关系','Huwee… it’s okay'],['我也常常搞错，别告诉老猴总','I get it wrong too. Don’t tell Jumbongki.']],
+    start:[['准备好了吗？','Ready?'],['我们开始吧！','Let’s go!'],['今天也一起加油！','Let’s do this together!'],['尊敬前辈，我们开始吧！','Respect your elder. Let’s begin!'],['学完才有零食！','Snacks after studying!']],
+    tip:[['听不清楚就按喇叭，多听几次。','Can’t hear it? Tap the speaker again.'],['说出来，哪怕小声说也好。','Say it out loud, even a whisper helps.'],['错了才记得牢！','Mistakes make it stick!'],['先猜，再看答案。','Guess first, then check.'],['声调老是错？','Tones slipping? Drill them in ⟦tones⟧.'],['想马上用刚学的词？','Want to use today’s words right away? Try ⟦write⟧.']]
+  },
+  j:{
+    ok:[['很好，记一功。','Good. Noted in your file.'],['非常专业。','Very professional.'],['这个表现，可以加薪。','That performance merits a raise.'],['准确无误。','Accurate.'],['不错，继续保持。','Good, keep it up.'],['记入会议纪要。','Entered into the minutes.'],['香蕉指数上升。','The Banana Index is up.']],
+    close:[['方向对了，细节再调整。','Right direction, fix the details.'],['声调有误，客户会听错的。','Tone’s off; a client would mishear.'],['接近了。','Close.']],
+    no:[['这次不算，下次补上。','This one doesn’t count. Make it up next time.'],['我已经记在会议记录里了。','I’ve noted it in the minutes.'],['没事，失败是成功之母。','Failure is the mother of success.'],['我们复盘一下。','Let’s review.'],['这就像当年的香蕉大崩盘。','This is my Great Banana Crash all over again.'],['哼。再来。','Hmph. Again.']],
+    start:[['会议开始。','Meeting begins.'],['今天的议程很清楚。','Today’s agenda is clear.'],['时间就是金钱，开始吧。','Time is money. Begin.'],['哼，开会。','Hmph. Meeting begins.']],
+    tip:[['生意场上，礼貌用语比单词更重要。','In business, polite formulas matter more than vocabulary.'],['用一个成语，比说十句话更有分量。','One well-placed 成语 outweighs ten sentences.'],['正式场合，多用“贵公司”“我方”。','Formally, say 贵公司 and 我方.'],['写邮件，先结论，后细节。','In emails: conclusion first, details after.'],['想练真实场合？','Want a real scene? Run a ⟦role⟧.'],['邮件写好了吗？','Draft your email with ⟦email⟧.']]
+  }
+};
+const line = (who, kind) => pick(LINES[who][kind]);
+
+/* ---------- pinyin + tones ---------- */
+const MARKS = {a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù',v:'ǖǘǚǜ'};
+const MARK2 = {}; for (const [b,s] of Object.entries(MARKS)) [...s].forEach((ch,i)=>MARK2[ch]=[b,i+1]);
+function numToMark(syl){
+  const m = syl.match(/^([a-zü:]+?)([1-5])?$/i); if (!m) return syl;
+  let s = m[1].replace(/u:/g,'v').replace(/ü/g,'v'), t = +(m[2]||5);
+  if (t === 5 || t > 4) return s.replace(/v/g,'ü');
+  const low = s.toLowerCase(); let idx = -1;
+  if (low.includes('a')) idx = low.indexOf('a'); else if (low.includes('e')) idx = low.indexOf('e'); else if (low.includes('ou')) idx = low.indexOf('o');
+  else { for (let i=low.length-1;i>=0;i--) if ('aeiouv'.includes(low[i])) { idx = i; break; } }
+  if (idx < 0) return s;
+  const v = low[idx], mk = MARKS[v][t-1];
+  return (s.slice(0,idx) + (s[idx] === s[idx].toUpperCase() && s[idx] !== v ? mk.toUpperCase() : mk) + s.slice(idx+1)).replace(/v/g,'ü');
+}
+const syls = c => (c.n || '').split(/\s+/).map(x => x.replace(/[^a-zü:0-9]/gi,'')).filter(x => /[a-z]/i.test(x));
+const toneOf = s => { const m = s.match(/([1-5])$/); return m ? +m[1] : 5; };
+function pyEl(c, cls='py'){
+  return h('div',{class:cls}, syls(c).map((s,i,a) => h('span',{class:'t'+toneOf(s)}, numToMark(s.toLowerCase()) + (i < a.length-1 ? ' ' : ''))));
+}
+function hzEl(c, colour){
+  const ch = [...c.h], ss = syls(c), han = ch.filter(isCJK);
+  const big = h('div',{class:'hz zh'+(ch.length > 4 ? ' long' : ''), lang:'zh'});
+  if (colour && han.length === ss.length){ let j = 0; for (const x of ch) big.append(isCJK(x) ? h('span',{class:'t'+toneOf(ss[j++])}, x) : x); }
+  else big.textContent = c.h;
+  return big;
+}
+function parsePy(input){
+  let tones = [], base = '';
+  const s = input.toLowerCase().replace(/u:/g,'v').replace(/ü/g,'v');
+  for (const ch of s.normalize('NFC')){
+    if (MARK2[ch]) { base += MARK2[ch][0]; tones.push(MARK2[ch][1]); }
+    else if (/[1-4]/.test(ch)) tones.push(+ch);
+    else if (/[a-z]/.test(ch)) base += ch;
+  }
+  return {base, tones};
+}
+function expectedPy(c){
+  const ss = syls(c).map(x => x.toLowerCase().replace(/u:/g,'v'));
+  const base = ss.map(x => x.replace(/[1-5]$/,'')).join('');
+  const raw = ss.map(toneOf);
+  const alts = [raw];
+  // tone sandhi: 一/不 and 3+3 → 2+3, so either form is accepted
+  const ch = [...c.h].filter(isCJK);
+  if (ch.length === raw.length){
+    const s = raw.slice();
+    for (let i=0;i<s.length-1;i++){
+      if (ch[i] === '不' && s[i+1] === 4) s[i] = 2;
+      if (ch[i] === '一') s[i] = s[i+1] === 4 ? 2 : 4;
+      if (s[i] === 3 && s[i+1] === 3) s[i] = 2;
+    }
+    alts.push(s);
+  }
+  return {base, alts: alts.map(a => a.filter(t => t !== 5).join(''))};
+}
+const stripZh = s => s.replace(/[\s，。、！？,.!?；;：:“”"'…]/g,'');
+function checkZh(input, c, dl){
+  const a = input.trim(); if (!a) return {v:'no', g:1};
+  if (isCJK(a)){
+    const x = stripZh(a), y = stripZh(c.h);
+    if (x === y) return {v:'ok', g:3};
+    if (y.length >= 4 && lev(x,y) <= 1) return {v:'close', g:2, why:'One character off.'};
+    return {v:'no', g:1};
+  }
+  const p = parsePy(a), e = expectedPy(c);
+  if (p.base !== e.base){
+    if (e.base.length >= 6 && lev(p.base, e.base) <= 1) return {v:'close', g:2, why:'Spelling slightly off.'};
+    return {v:'no', g:1};
+  }
+  if (!p.tones.length) return dl <= 2 ? {v:'ok', g:3, why:'Add tones next time for full marks.'} : {v:'close', g:2, why:'Right syllables. Now add the tones (e.g. ni3hao3).'};
+  if (e.alts.includes(p.tones.join(''))) return {v:'ok', g:3};
+  return {v:'close', g:2, why:'Syllables right, tones off.'};
+}
+function checkEn(answer, c){
+  const a = normEn(answer); if (!a) return {v:'no', g:1};
+  const vs = c.e.split(/[;,/]/).map(x => normEn(x.replace(/\([^)]*\)/g,'').replace(/^to /,''))).filter(Boolean);
+  const a2 = a.replace(/^to /,'');
+  if (vs.some(v => v === a2 || (v.length > 3 && (v.includes(a2) && a2.length >= v.length*0.6)))) return {v:'ok', g:3};
+  if (vs.some(v => lev(a2, v) <= (v.length >= 8 ? 2 : 1))) return {v:'close', g:2};
+  return {v:'no', g:1};
+}
+
+/* ---------- state + persistence ---------- */
+const NB = 16;
+const S = {
+  srs: Array.from({length:NB},()=>({ts:0,c:{}})),
+  prof: {ts:0, days:{}, ob:false, name:'', goals:['daily'], bg:'none', role:'', canto:false, dl:1, placed:0,
+         newPerDay:10, maxRev:150, colour:true, bananas:0, fed:0, cards:{}, acc:[], lastNew:[], lastSug:0},
+  mist: {ts:0, items:[]},
+  learner: {ts:0, text:''},
+  cust: {ts:0, edits:{}, sus:{}, extra:[], ex:{}, br:{}, kn:{}, wp:{}}
+};
+const DOCS = ['prof','mist','learner','cust',...Array.from({length:NB},(_,i)=>'srs'+i)];
+const getDoc = n => n.startsWith('srs') ? S.srs[+n.slice(3)] : S[n];
+const thaw = v => { try { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } catch { return v; } };
+const setDoc = (n,v) => { v = thaw(v); if (n.startsWith('srs')) S.srs[+n.slice(3)] = v; else S[n] = v; };
+let db = null, uid = null, sample = null, tts = null, dict = null;
+const dirty = new Set(); const chains = {}; let saveT;
+const LS = 'mongki-hy-v1:';
+function lsGet(n){ try { return JSON.parse(localStorage.getItem(LS+n)); } catch { return null; } }
+function lsSet(n,v){ try { localStorage.setItem(LS+n, JSON.stringify(v)); } catch {} }
+function touch(n){ getDoc(n).ts = Date.now(); dirty.add(n); lsSet(n, getDoc(n)); clearTimeout(saveT); saveT = setTimeout(flush, 1200); }
+function flush(){
+  if (!db || !uid) return;
+  for (const n of [...dirty]){
+    dirty.delete(n);
+    const body = JSON.parse(JSON.stringify(getDoc(n)));
+    chains[n] = (chains[n] || Promise.resolve()).then(() => db.collection('data/users/'+uid).doc(n).set(body))
+      .then(() => setSync('Saved ✓'))
+      .catch(e => { setSync(e && e.code === 'quota_exceeded' ? 'Storage full' : 'Save failed, retrying'); dirty.add(n); if (e && e.code !== 'invalid_argument') setTimeout(flush, 8000); });
+  }
+}
+const setSync = t => { const s = $('#sync'); if (s) s.textContent = t; };
+function mergeSrs(a,b){ const c = {...a.c}; for (const [k,v] of Object.entries(b.c||{})) if (!c[k] || (v[5]||0) > (c[k][5]||0)) c[k] = v; return {ts:Math.max(a.ts||0,b.ts||0), c}; }
+function mergeIn(n, remote){
+  if (!remote) return false;
+  const local = getDoc(n);
+  if (n.startsWith('srs')) { const m = mergeSrs(local, remote); const changed = JSON.stringify(m.c) !== JSON.stringify(remote.c||{}); setDoc(n, m); return changed; }
+  if ((remote.ts||0) >= (local.ts||0)) { setDoc(n, {...local, ...remote}); return false; }
+  return true;
+}
+async function pull(){
+  if (!db || !uid) return;
+  const snaps = await Promise.all(DOCS.map(n => db.collection('data/users/'+uid).doc(n).get().catch(()=>null)));
+  snaps.forEach((s,i) => { const n = DOCS[i]; if (s && s.exists) { if (mergeIn(n, s.data())) touch(n); else lsSet(n, getDoc(n)); } else if (getDoc(n).ts) touch(n); });
+}
+
+/* ---------- deck ---------- */
+let DECK = [], BYK = {}, BYH = {};
+function card(k){ const b = BYK[k]; if (!b) return null; const e = S.cust.edits[k]; return e ? {...b, ...e} : b; }
+function rebuildDeck(base){
+  DECK = [...base, ...S.cust.extra]; BYK = {}; BYH = {};
+  for (const c of DECK){ BYK[c.k] = c; if (!BYH[c.h]) BYH[c.h] = c; }
+}
+const bucket = cid => parseInt(hash(cid),36) % NB;
+const stOf = cid => S.srs[bucket(cid)].c[cid];
+function putSt(cid, st){ const b = bucket(cid); S.srs[b].c[cid] = st; touch('srs'+b); }
+function delSt(cid){ const b = bucket(cid); delete S.srs[b].c[cid]; touch('srs'+b); }
+const seen = c => !!stOf(c.k+'r');
+
+/* ---------- scheduler (FSRS-style, ~90% target recall) ---------- */
+const S0 = [0.3, 1, 2.5, 6];
+function ivl(s){ const days = Math.max(s < 1 ? s : Math.round(s * (0.95 + Math.random()*0.1)), 0.007); return days * DAY; }
+function initSt(g, now=Date.now()){ const s = S0[g-1], d = Math.min(10, Math.max(1, 5 - 1.2*(g-3))); return [s, d, now + ivl(s), 1, 0, now]; }
+function review(st, g, now=Date.now()){
+  let [s,d,,r,l,last] = st;
+  const t = Math.max(0, (now - last)/DAY), R = Math.pow(1 + t/(9*s), -1);
+  if (g === 1){ s = Math.max(0.2, Math.min(s*0.25, 2*Math.pow(d,-0.2)*(Math.pow(s+1,0.3)-1)*Math.exp(2*(1-R)) + 0.2)); l++; }
+  else { const bonus = g===2 ? 0.55 : g===4 ? 1.5 : 1; s = s * (1 + Math.exp(1.5) * (11-d) * Math.pow(s,-0.2) * (Math.exp((1-R)*1.2) - 1 + 0.06) * bonus); }
+  d = Math.min(10, Math.max(1, 0.9*(d - 0.8*(g-3)) + 0.5));
+  const due = g === 1 ? now + 10*60e3 : now + ivl(s);
+  return [s, d, due, r+1, l, now];
+}
+const fmtIvl = ms => { const d = ms/DAY; return d < 1/24 ? Math.max(1,Math.round(d*1440))+'m' : d < 1 ? Math.round(d*24)+'h' : d < 30 ? Math.round(d)+'d' : d < 365 ? (d/30).toFixed(1)+'mo' : (d/365).toFixed(1)+'y'; };
+
+/* ---------- day log, streak, accuracy ---------- */
+function logDay(field, n=1){ const k = dayKey(); const d = S.prof.days[k] || (S.prof.days[k] = {r:0,n:0,u:0,p:0}); d[field] = (d[field]||0) + n; touch('prof'); gameDay(field, n); }
+const active = k => { const d = S.prof.days[k]; return d && ((d.r||0) + (d.n||0) + (d.u||0)) > 0; };
+function streakInfo(){
+  let s = 0, lastFreeze = -99, i = 0, t = Date.now(), froze = 0;
+  if (!active(dayKey(t))) i = 1;
+  for (; i < 800; i++){
+    const k = dayKey(t - i*DAY);
+    if (active(k)) { s++; continue; }
+    if (i - lastFreeze >= 7 && active(dayKey(t-(i+1)*DAY))) { lastFreeze = i; froze++; continue; }
+    break;
+  }
+  return {s, froze};
+}
+function noteAcc(ok, card){ gameAnswer(ok, card); S.prof.acc = [...(S.prof.acc || []), ok ? 1 : 0].slice(-60); }
+const accRate = () => { const a = S.prof.acc; return a.length < 25 ? null : a.reduce((x,y)=>x+y,0)/a.length; };
+
+/* ---------- planning ---------- */
+const dl = () => S.prof.dl;
+const wants = g => S.prof.goals.includes(g);
+function lvlCount(L){ let n = 0, s = 0; for (const c of DECK) if (c.L === L && !c.src){ n++; if (seen(c) || S.cust.kn[c.k]) s++; } return {n, s}; }
+const longCustom = c => !!c.src && [...c.h].filter(isCJK).length > 10;
+function freshPool(n){
+  const D = dl(), taken = new Set(), groups = [];
+  const unseen = c => !longCustom(c) && !S.cust.sus[c.k] && !S.cust.kn[c.k] && !seen(c) && !taken.has(c.k);
+  const grab = (pred, k) => { const g = []; for (const c of DECK){ if (g.length >= k) break; if (unseen(c) && pred(c)) { g.push(c); taken.add(c.k); } } return g; };
+  const mine = grab(c => c.src === 'mistake' || c.src === 'mine', Math.ceil(n/3));
+  const biz = wants('biz') ? grab(c => c.t === 'b' && c.L <= D, Math.round(n*0.4)) : D >= 3 ? grab(c => c.t === 'b' && c.L <= D, Math.round(n*0.1)) : [];
+  const idi = wants('idiom') && D >= 3 ? grab(c => c.t === 'c' && c.L <= D, Math.round(n*(D >= 4 ? 0.35 : 0.25))) : D >= 4 ? grab(c => c.t === 'c' && c.L <= D, Math.round(n*0.15)) : [];
+  const rest = Math.max(0, n - mine.length - biz.length - idi.length);
+  let words = [];
+  for (let L = D; L <= 5 && words.length < rest; L++) words = words.concat(grab(c => c.L === L && c.t !== 'c' && !c.src, rest - words.length));
+  // interleave sources, everyday words first, so a session never starts with a block of jargon
+  const out = [], srcs = [words, biz, mine, idi];
+  for (let i = 0; out.length < n && srcs.some(s => i < s.length); i++) for (const s of srcs) if (i < s.length && out.length < n) out.push(s[i]);
+  for (let L = D; L <= 5 && out.length < n; L++) out.push(...grab(c => c.L === L && !c.src, n - out.length));
+  return out;
+}
+function quickChecks(n=3){
+  if (S.prof.placed < 1) return [];
+  const pool = DECK.filter(c => c.L <= S.prof.placed && !c.src && !seen(c) && !S.cust.kn[c.k] && !S.cust.sus[c.k] && c.t !== 'c');
+  return shuffle(pool.slice(0, 900)).slice(0, n);
+}
+function planToday(){
+  const eod = endOfDay(), today = S.prof.days[dayKey()] || {};
+  const due = [], prodNew = [];
+  for (const c of DECK){
+    if (S.cust.sus[c.k] || longCustom(c)) continue;
+    for (const dir of ['r','p']){ const st = stOf(c.k+dir); if (st && st[2] <= eod) due.push({k:c.k, dir, due:st[2]}); }
+    if (!stOf(c.k+'p')) { const r = stOf(c.k+'r'); if (r && r[0] >= 2 && r[3] >= 2) prodNew.push({k:c.k, dir:'p', fresh:true}); }
+  }
+  due.sort((a,b)=>a.due-b.due);
+  const revs = due.slice(0, S.prof.maxRev);
+  const nLeft = Math.max(0, S.prof.newPerDay - (today.n||0));
+  const pLeft = Math.max(0, S.prof.newPerDay - (today.p||0));
+  const qc = (today.qc ? [] : quickChecks(3));
+  return {revs, fresh: freshPool(nLeft), prodNew: prodNew.slice(0, pLeft), qc, overdue: Math.max(0, due.length - S.prof.maxRev)};
+}
+function buildQueue(limit){
+  const p = planToday();
+  let revs = shuffle([...p.revs, ...p.prodNew]);
+  let fresh = p.fresh;
+  if (limit){ revs = revs.slice(0, limit); fresh = revs.length >= limit ? [] : fresh.slice(0, Math.max(0, Math.min(3, limit - revs.length))); }
+  const q = p.qc.map(c => ({k:c.k, dir:'r', qc:true}));
+  let fi = 0;
+  revs.forEach((r,i) => { q.push(r); if (i % 4 === 3 && fi < fresh.length) q.push({k:fresh[fi++].k, intro:true}); });
+  while (fi < fresh.length) q.push({k:fresh[fi++].k, intro:true});
+  for (let i = 0; i < q.length; i++) if (q[i].intro && !q[i].queued){ q[i].queued = true; q.splice(Math.min(q.length, i+3), 0, {k:q[i].k, dir:'r', learn:true}); }
+  return q;
+}
+
+/* ---------- audio: bundled recordings per level, device voice as fallback ---------- */
+let AIDX = null, AUD = {}, curAudio = null, voices = [];
+const audLoading = {};
+let idxP = null;
+const loadIdx = () => idxP || (idxP = fetch('audio/index.json').then(r => r.json()).then(m => { AIDX = m; }).catch(() => { idxP = null; }));
+function loadChunk(n){
+  if (AUD[n]) return Promise.resolve();
+  return audLoading[n] || (audLoading[n] = fetch('audio/a'+n+'.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { AUD[n] = b; }).catch(() => { audLoading[n] = null; }));
+}
+function loadLevel(L){ return loadIdx(); }
+async function playRec(c, slow){
+  if (!c) return false;
+  await loadIdx(); if (!AIDX) return false;
+  const e = AIDX[c.k]; if (!e) return false;
+  await loadChunk(e[0]); const b = AUD[e[0]]; if (!b) return false;
+  try {
+    const url = URL.createObjectURL(new Blob([b.slice(e[1], e[1]+e[2])], {type:'audio/mpeg'}));
+    if (curAudio) curAudio.pause();
+    const a = new Audio(url); a.playbackRate = slow ? 0.7 : 1; curAudio = a; a.onended = () => URL.revokeObjectURL(url);
+    await a.play(); return true;
+  } catch { return false; }
+}
+try { speechSynthesis.onvoiceschanged = () => { voices = speechSynthesis.getVoices(); }; voices = speechSynthesis.getVoices(); } catch {}
+async function speakText(text, slow){
+  text = String(text).replace(/\([^)]*\)/g,'').trim(); if (!text) return;
+  const c = BYH[text]; if (c && await playRec(c, slow)) return;
+  if (tts){ try { await tts.speak(text, {language:'zh-CN', rate: slow ? 0.75 : 1}); return; } catch(e){ if (e && e.code === 'not_granted') tts = null; else if (e && (e.code === 'busy' || e.code === 'viewer_stopped')) return; } }
+  try {
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = slow ? 0.7 : 0.95;
+    const v = voices.find(v => /zh[-_]CN/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang)); if (v) u.voice = v;
+    if (!voices.length && !speakText.warned){ speakText.warned = true; toast('No Chinese voice here for this sentence. Recorded words still play.'); }
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch { if (!speakText.dead){ speakText.dead = true; toast('This view can’t play generated speech. Recorded words still play.'); } }
+}
+const speakCard = (c, slow) => playRec(c, slow).then(ok => ok || speakText(c.h, slow));
+
+/* ---------- Claude ---------- */
+const GOALS = {daily:'Everyday conversation', biz:'Business Chinese (生意华语)', idiom:'成语 & eloquence', travel:'Travel / living in China', family:'Talking with family', exam:'HSK exam'};
+const BG = {none:'new to Chinese', some:'knows some words from school but struggles to speak', heritage:'heritage speaker: understands a lot, weak at reading and formal speech', canto:'speaks Cantonese or another Chinese dialect', formal:'has studied Mandarin formally'};
+function knownWords(max=150){ const k = []; for (const c of DECK){ const st = stOf(c.k+'r'); if (st && st[0] >= 2) k.push(c.h); } return shuffle(k).slice(0,max).join('、') || '(very few yet)'; }
+function profileText(){
+  const p = S.prof;
+  return `Learner: ${p.name || 'the learner'}, adult, based in Singapore. Background: ${BG[p.bg]||p.bg}.${p.canto ? ' Speaks Cantonese: when useful, point out Cantonese↔Mandarin differences or cognates.' : ''}
+Goals: ${p.goals.map(g=>GOALS[g]).join(', ')}. Work/interests: ${p.role || 'not given'} (use this to make examples personally relevant).
+Chosen difficulty: ${lvNow()}/5 (${LV[lvNow()].en}, ${LV[lvNow()].note}). Words seen so far: ${DECK.filter(seen).length}.
+Learner model from past sessions: ${S.learner.text || '(nothing yet)'}`;
+}
+const lvNow = () => (tab === 'use' && sub === 'chatview' && chat && chat.lv) || dl();
+function langRule(){
+  const d = lvNow();
+  return d <= 1 ? 'Explain in English. Chinese you write must be very short and simple (HSK 1–2), always followed by pinyin with tone marks and an English gloss.'
+       : d === 2 ? 'Explain mostly in English. Chinese at HSK 3–4 level; give pinyin for any word above HSK 2.'
+       : d === 3 ? 'Explain in a mix: short Chinese explanations with English for tricky points. Chinese at HSK 5–6 level; pinyin only for rare words.'
+       : d === 4 ? 'Explain mainly in simplified Chinese (简体), English only for nuance. Use natural business register and common 成语 where apt.'
+       : 'Explain entirely in simplified Chinese (简体), like a demanding native editor. Use formal written register (书面语) and 成语 naturally.';
+}
+const PERSONA = {
+  m:'You are Mongki (猴宝, family name 吗喽; Mongki is only the English name), a fluffy little brown plush monkey and the learner’s playful Chinese buddy. Warm, cheeky, encouraging, a bit silly (bananas, falling out of trees), never mean. Backstory: you are the oldest of the 吗喽 family (you say “respect your elder”), your fur is pork floss, you love snacks and bananas, you pretend to be clueless (“huh? is it snack time?”) but always give the right answer. Occasionally (not every message) use your sounds: sulky “huwee…”, “oso”, “rlyyy”, “dowan share”. You know Singapore life (hawker centres, kopi, MRT, HDB) and keep Chinese natural and spoken.',
+  j:'You are Jumbongki (老猴总, family name 吗喽; Jumbongki is only the English name), a plush monkey in a red striped tie: a seasoned Singapore-based business consultant who teaches 生意华语. Precise, formal, quietly funny in a dry office way (KPIs, minutes, memos). You care about register: 客套话, 贵公司/我方, email etiquette, and well-placed 成语. Backstory: you were once Head of Bananas until the Great Banana Crash (you are now “between jobs neow”, retrained as a consultant); your real name is pork floss and you are secretly soft. Occasionally (not every message) use “hmph”, “issid”, “neow”, or refer to the minutes or the Banana Index. Never overdo it.'
+};
+function sysPrompt(who, extra){
+  return `${PERSONA[who]}
+You are a teacher inside a spaced-repetition Mandarin app. Use simplified Chinese.
+${profileText()}
+Words the learner knows (prefer these; introduce at most 2 new words per turn and gloss them): ${knownWords()}.
+${langRule()}
+Feedback rules: one main point at a time (the most important error), always give the corrected full sentence, keep it short and kind, stay in character.
+${extra}
+You may point the learner to app sections by writing a tag inside a text field: ⟦tones⟧ ⟦dict⟧ ⟦chat⟧ ⟦role⟧ ⟦up⟧ ⟦idiom⟧ ⟦email⟧ ⟦write⟧ ⟦read⟧ ⟦library⟧ ⟦today⟧ (use sparingly, only when genuinely useful).
+Reply with ONLY a JSON object, no markdown fences.`;
+}
+function parseJSON(t){ const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('bad'); return JSON.parse(t.slice(a, b+1)); }
+async function ask(input, tier='default'){
+  if (!sample) throw {code:'none'};
+  tier = ({fast:'quick', quick:'quick', complex:'complex'})[tier] || 'default';
+  let lastErr;
+  for (let i=0;i<2;i++){
+    try { const r = await sample(input, {modelTier:tier, cache:false}); return parseJSON(r.text); }
+    catch(e){ lastErr = e; if (e && (e.code === 'not_granted' || e.code === 'rate_limited')) break; }
+  }
+  throw lastErr || {code:'bad'};
+}
+function claudeErr(e){
+  if (e && e.code === 'none') return 'The monkeys need Claude for this. Open the app on claude.ai or in the Claude app.';
+  if (e && e.code === 'not_granted') return 'Claude access was declined for this page. Cards, tones and dictation still work.';
+  if (e && e.code === 'rate_limited') return 'Claude is busy right now. Give it a minute.';
+  return 'The monkeys got their wires crossed. Try again.' + (e && (e.code || e.message) ? ' (' + String(e.code || e.message).slice(0,60) + ')' : '');
+}
+function addMistakes(list, source){
+  for (const m of list || []){
+    if (!m || !m.better || !m.you || stripZh(m.you) === stripZh(m.better)) continue;
+    S.mist.items.unshift({t:Date.now(), you:m.you, better:m.better, why:m.why||'', src:source});
+    if (m.meaning && m.pinyin_num && [...m.better].filter(isCJK).length <= 8) addCustom(m.better, m.pinyin_num, m.meaning, 'mistake');
+  }
+  S.mist.items = S.mist.items.slice(0, 200); touch('mist');
+}
+function addCustom(hz, pnum, en, src='mine'){
+  const k = 'x' + hash(hz); if (BYK[k]) return false;
+  const c = {k, h:hz, n:String(pnum).toLowerCase().replace(/[^a-z0-9ü: ]+/g,' ').replace(/\s+/g,' ').trim(), p:'', e:en, L:dl(), t:'w', src};
+  S.cust.extra.push(c); BYK[k] = c; DECK.push(c); if (!BYH[hz]) BYH[hz] = c; touch('cust'); return true;
+}
+async function updateLearner(notes){
+  if (!sample || !notes) return;
+  try {
+    const r = await ask(`Current learner model: ${S.learner.text || '(empty)'}\nNew evidence from today's session: ${notes}\nRecent corrections: ${S.mist.items.slice(0,8).map(m=>m.you+' → '+m.better).join(' | ')}\nRewrite the learner model in at most 90 English words: strengths, recurring errors (tones, measure words, word order, register), what to push next. Reply {"model":"..."}`, 'fast');
+    if (r.model){ S.learner.text = String(r.model).slice(0,700); touch('learner'); }
+  } catch {}
+}
+/* tap any Chinese text to see pinyin + meaning */
+function zhText(s){
+  const el = h('span',{lang:'zh', class:'zh'}, s);
+  return el;
+}
+
+/* ---------- navigation ---------- */
+let tab = 'today', session = null, sub = null;
+function go(t, s=null){ tab = t; sub = s; if (t !== 'session') session = null; document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (t === 'session' ? 'today' : t) ? 'page' : 'false')); render(); scrollTo(0,0); }
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+let tutAuto = false;
+function render(){
+  view.replaceChildren();
+  const st = streakInfo(); $('#streak').textContent = '🔥 ' + st.s;
+  if (!S.prof.ob) return vOnboard();
+  ({today:vToday, session:vSession, use:vUse, lib:vLib, me:vMe, word:vWord}[tab] || vToday)();
+  if (S.prof.ob && !S.prof.tutDone && !tutAuto && tab === 'today' && !session){ tutAuto = true; setTimeout(() => { if (!session && !$('#tut') && !S.prof.tutDone) startTutorial(); }, 700); }
+}
+const back = (to='use') => h('button',{class:'btn soft', onclick:()=>go(to)}, '← Back');
+
+/* ---------- onboarding: the monkeys interview you, then a quick placement ---------- */
+let ob = null;
+function vOnboard(){
+  ob = ob || {step:0, d:{name:'', goals:[], bg:'', role:'', canto:false, time:10}};
+  const d = ob.d, wrap = h('div',{class:'ob'});
+  view.append(wrap);
+  const nav = (ok=true, label='Next →') => h('div',{class:'row',style:'margin-top:16px'},
+    ob.step ? h('button',{class:'btn soft', onclick:()=>{ ob.step--; render(); }}, '←') : null,
+    h('button',{class:'btn big grow', disabled:!ok, onclick:()=>{ ob.step++; render(); }}, label));
+  const chips = (opts, sel, multi) => h('div',{class:'chips'}, Object.entries(opts).map(([k,v]) => h('button',{class:'chip', 'aria-pressed': String(multi ? sel.includes(k) : sel === k), onclick:()=>{ if (multi){ const i = sel.indexOf(k); i < 0 ? sel.push(k) : sel.splice(i,1); } else d.bg = k; render(); }}, v)));
+  if (ob.step === 0){
+    wrap.append(h('div',{class:'duo',style:'justify-content:center;margin:18px 0 6px'}, mk('m',120,'hop'), mk('j',132,'idle')),
+      h('h1',{class:'center'},'欢迎！Welcome to Mongki 华语'),
+      say('m', h('p',null,'我是吗喽猴宝 (Mongki)! I handle everyday Chinese: chatting, tones, the fun stuff.')),
+      say('j', h('p',null,'And I am Jumbongki, 吗喽老猴总. Same family. Business Chinese, 成语, formal emails. I will be reviewing your performance.')),
+      say('m', h('p',null,'Don’t worry, he’s soft inside. 他是毛绒的。 (Tap our faces any time to read our backstories!) First, what should we call you?')),
+      h('input',{class:'txt', placeholder:'Your name', value:d.name, oninput:e=>{ d.name = e.target.value; $('#obn').disabled = !d.name.trim(); }}),
+      h('div',{class:'row',style:'margin-top:16px'}, h('button',{class:'btn big grow', id:'obn', disabled:!d.name.trim(), onclick:()=>{ ob.step++; render(); }}, 'Next →')));
+  } else if (ob.step === 1){
+    wrap.append(say('m', h('p',null,`Hi ${d.name}! What do you want Chinese for? Pick all that apply.`)), chips(GOALS, d.goals, true),
+      say('j', h('p',{class:'small'},'This decides the mix: business terms, 成语 and everyday words.')), nav(d.goals.length > 0));
+  } else if (ob.step === 2){
+    wrap.append(say('m', h('p',null,'How much Chinese do you have already?')), chips(BG, d.bg, false),
+      h('label',{class:'row',style:'margin-top:12px'}, h('input',{type:'checkbox', checked:d.canto, onchange:e=>d.canto=e.target.checked}), 'I speak Cantonese (I’ll get Cantonese↔Mandarin tips)'), nav(!!d.bg));
+  } else if (ob.step === 3){
+    wrap.append(say('j', h('p',null,'What do you do for work, or what are you into? I will use it in your examples and role-plays.')),
+      h('input',{class:'txt', placeholder:'e.g. accountant, sales, uni student, football, cooking', value:d.role, oninput:e=>d.role=e.target.value}),
+      say('m', h('p',null,'And how long a day can you give me?')),
+      h('div',{class:'chips'}, [[5,'5 min · 5 new words'],[10,'10 min · 10 new words'],[20,'20 min · 20 new words']].map(([t,l]) => h('button',{class:'chip','aria-pressed':String(d.time===t), onclick:()=>{ d.time=t; render(); }}, l))),
+      nav(true, 'Next: quick level check →'));
+  } else if (ob.step === 4){
+    vPlacement(wrap);
+  } else {
+    finishOnboard(wrap);
+  }
+}
+/* adaptive placement: 3 words per level, move up while you get 2/3 */
+function vPlacement(wrap){
+  const d = ob.d;
+  if (!ob.pl){
+    const start = d.bg === 'none' ? 1 : (d.bg === 'heritage' || d.bg === 'formal') ? 2 : 1;
+    ob.pl = {L:start, i:0, ok:0, passed:start-1, items:null, done:false, log:[]};
+  }
+  const pl = ob.pl;
+  if (pl.done) { ob.step++; return render(); }
+  if (!pl.items){
+    const pool = DECK.filter(c => c.L === pl.L && c.t === 'w' && !c.src);
+    pl.items = shuffle(pool.slice(0, Math.max(60, Math.floor(pool.length*0.5)))).slice(0,3);
+  }
+  const c = pl.items[pl.i];
+  const opts = shuffle([c, ...distractors(c, 3)]);
+  wrap.append(h('div',{class:'row'}, h('span',{class:'lv'}, 'Level check · '+LV[pl.L].zh+' '+LV[pl.L].en), h('span',{class:'grow'}), h('span',{class:'small mute'}, `${pl.i+1}/3`)),
+    say(pl.L >= 4 ? 'j' : 'm', h('p',null, pl.L >= 4 ? 'Let us see how you handle this one.' : 'What does this mean? No guessing wildly, “not sure” is fine!')),
+    h('div',{class:'flash',style:'min-height:0'}, hzEl(c, false),
+      h('div',{class:'opts'}, opts.map(o => h('button',{class:'opt', onclick:()=>answer(o === c)}, o.e)),
+        h('button',{class:'opt', style:'color:var(--mute)', onclick:()=>answer(false)}, 'Not sure'))));
+  function answer(ok){
+    pl.log.push(ok); if (ok) pl.ok++; pl.i++;
+    if (pl.i >= 3){
+      if (pl.ok >= 2){ pl.passed = pl.L; if (pl.L >= 5) pl.done = true; else { pl.L++; pl.i = 0; pl.ok = 0; pl.items = null; } }
+      else pl.done = true;
+    }
+    render();
+  }
+}
+function distractors(c, n){
+  const pool = DECK.filter(x => x.k !== c.k && x.L === c.L && x.t === c.t && !x.src && x.e !== c.e);
+  const out = []; const used = new Set([c.e]);
+  for (const x of shuffle(pool.slice(0, 1500))){ if (out.length >= n) break; if (!used.has(x.e)){ out.push(x); used.add(x.e); } }
+  return out;
+}
+function finishOnboard(wrap){
+  const d = ob.d, passed = ob.pl ? ob.pl.passed : 0, rec = Math.min(5, passed + 1);
+  wrap.append(h('div',{class:'duo',style:'justify-content:center'}, mk('m',96,'hop'), mk('j',104,'wiggle')),
+    say('j', h('p',null, passed ? `Assessment complete. You cleared ${LV[passed].en}. I recommend starting at ${LV[rec].zh} ${LV[rec].en}.` : `Assessment complete. We start at 很简单 Very easy. Strong foundations, strong business.`)),
+    say('m', h('p',null, passed ? `Words below that level aren’t thrown away: I’ll slip in 3 quick checks a day to find any gaps.` : `Yay, we start together from 你好! 一起加油！`)),
+    h('p',{class:'small mute'},'You can change the difficulty any time with the dial on the Today screen.'),
+    h('button',{class:'btn big wide', onclick:()=>{
+      Object.assign(S.prof, {name:d.name.trim(), goals:d.goals, bg:d.bg, role:d.role.trim(), canto:d.canto, newPerDay:d.time, dl:rec, placed:passed, ob:true, colour: rec <= 3});
+      touch('prof'); ob = null; confetti(); go('today');
+    }}, '开始！Let’s start'));
+}
+
+/* ---------- Today ---------- */
+function greet(){ const hr = new Date().getHours(); return hr < 11 ? '早上好' : hr < 14 ? '中午好' : hr < 18 ? '下午好' : '晚上好'; }
+function dialEl(onchange){
+  return h('div',{class:'dial', role:'group', 'aria-label':'Difficulty'}, [1,2,3,4,5].map(L => h('button',{'aria-pressed':String(dl()===L), title:LV[L].note, onclick:()=>{ S.prof.dl = L; touch('prof'); onchange ? onchange() : render(); }}, h('b',null,LV[L].zh), LV[L].en)));
+}
+function vToday(){
+  const p = planToday(), d = S.prof.days[dayKey()] || {}, st = streakInfo();
+  const total = p.revs.length + p.prodNew.length + p.fresh.length + p.qc.length;
+  const lead = dl() >= 4 || wants('biz') && dl() >= 3 ? 'j' : 'm';
+  const tipWho = Math.random() < 0.5 ? 'm' : 'j', tip = line(tipWho, 'tip');
+  const acc = accRate();
+  if (!S.prof.tutDone) view.append(h('div',{class:'card tourcard'}, mk('m',54,'hop',true), h('div',{class:'grow'}, h('b',null,'🐵 New here? Take the 1-minute tour'), h('div',{class:'small mute'}, 'Mongki and Jumbongki show you how everything works.')), h('button',{class:'btn big noann', onclick:startTutorial}, 'Start tour')));
+  view.append(h('div',{class:'hero'},
+    h('div',null, h('div',{class:'small mute'}, `${greet()}, ${S.prof.name || '朋友'}!`),
+      h('h1',{style:'margin:2px 0'}, total ? `${total} cards today` : '今天完成了！'),
+      h('p',{class:'small mute',style:'margin:0'}, `${p.revs.length + p.prodNew.length} reviews · ${p.fresh.length} new${p.qc.length ? ' · '+p.qc.length+' quick checks' : ''}${p.overdue ? ' · '+p.overdue+' more waiting' : ''}`),
+      h('div',{class:'row',style:'margin-top:12px'},
+        total ? h('button',{class:'btn big', onclick:()=>startSession()}, '开始 Start') : h('button',{class:'btn big ban', onclick:()=>go('use')}, 'Go practise →'),
+        total > 12 ? h('button',{class:'btn soft', onclick:()=>startSession(10)}, 'Just 3 min') : null)),
+    h('div',{class:'duo', onclick:feed, title:'Tap to feed Mongki a banana'}, mk('m',72), mk('j',80))));
+  view.append(questCard());
+  view.append(say(lead, h('p',null, total ? (lead === 'j' ? `Agenda: ${p.revs.length} reviews, then ${p.fresh.length} new items. Then one practice task. Efficient.` : `Reviews first, then ${p.fresh.length} new words, then we use them!`) : (lead === 'j' ? 'Cards complete. Now apply them: a role-play or a 成语 will do.' : 'All cards done! Come play in 练习 Practice 🍌'))));
+  view.append(h('h2',null,'Difficulty'), dialEl(), h('p',{class:'small mute'}, LV[dl()].note));
+  if (acc != null && Date.now() - (S.prof.lastSug||0) > 3*DAY){
+    if (acc > 0.94 && dl() < 5) view.append(say('j', h('p',null, `Your last ${S.prof.acc.length} answers: ${Math.round(acc*100)}% correct. Too comfortable. Try ${LV[dl()+1].zh} ${LV[dl()+1].en}?`), h('div',{class:'row'}, h('button',{class:'btn tie', onclick:()=>{ S.prof.dl++; S.prof.lastSug = Date.now(); touch('prof'); confetti('📈✨'); render(); }}, 'Promote me'), h('button',{class:'btn soft', onclick:()=>{ S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'Not yet'))));
+    else if (acc < 0.7 && dl() > 1) view.append(say('m', h('p',null, `Only ${Math.round(acc*100)}% right lately. Learning works best around 85%. Want to step down to ${LV[dl()-1].zh}?`), h('div',{class:'row'}, h('button',{class:'btn', onclick:()=>{ S.prof.dl--; S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'Yes, ease up'), h('button',{class:'btn soft', onclick:()=>{ S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'I like the challenge'))));
+  }
+  // today's practice suggestion, matched to goals and teacher
+  const sug = suggestPractice();
+  view.append(h('h2',null,'Then use it'), h('div',{class:'tiles'}, sug.map(tileEl)));
+  // week strip
+  const days = []; for (let i=6;i>=0;i--){ const k = dayKey(Date.now()-i*DAY), x = S.prof.days[k]; days.push(h('div',{style:'text-align:center;flex:1'}, h('div',{style:`font-size:20px;opacity:${active(k)?1:.25}`}, '🍌'), h('div',{class:'small mute'}, ['日','一','二','三','四','五','六'][new Date(Date.now()-i*DAY-4*36e5).getDay()]))); }
+  view.append(h('div',{class:'card'}, h('div',{class:'row'}, h('b',null,`🔥 ${st.s}-day streak`), h('span',{class:'grow'}), h('span',{class:'small mute'}, `🍌 ${S.prof.bananas} bananas`)), h('div',{class:'row',style:'margin-top:8px'}, ...days),
+    h('p',{class:'small mute',style:'margin:6px 0 0'}, 'Miss a day? A free streak freeze covers one missed day each week.')));
+  const b = banterNow();
+  view.append(h('div',{class:'row'}, h('h2',{style:'margin:0'},'猴子闲聊 Monkey chatter'), h('span',{class:'grow'}), h('button',{class:'btn ghost noann',style:'padding:4px 10px;font-size:13px', onclick:()=>{ banterShift++; render(); }}, '↻ Another'), h('button',{class:'btn noann',style:'padding:6px 12px;font-size:14px;font-weight:800', onclick:startTutorial}, '🐵 Show me around')), say('m', h('p',{class:'zh',style:'margin:0'}, b[0]), h('p',{class:'small mute',style:'margin:0'}, b[1])), say('j', h('p',{class:'zh',style:'margin:0'}, b[2]), h('p',{class:'small mute',style:'margin:0'}, b[3])));
+}
+const BANTER = [
+  ['老猴总，你以前真的管香蕉吗？','Boss, were you really in charge of bananas?','我曾是香蕉部门主管。后来大崩盘。别提了。','I was Head of Bananas. Then the Great Banana Crash. Do not bring it up.'],
+  ['谁最大？我是猴家里最大的，要尊敬长辈！','Who’s oldest? I’m the oldest Mongki. Respect your elder!','他什么都不懂。但他确实是最大的。','He knows nothing. But he is, in fact, the oldest.'],
+  ['老猴总，你现在做什么工作？','Boss, what do you do now?','我正在两份工作之间。也叫顾问。','I am between jobs. Also known as consulting.'],
+  ['为什么我们的毛那么软？','Why is our fur so soft?','因为我们是肉松猴。……不予置评。','Because we are pork floss monkeys. …No comment.'],
+  ['我可以吃那根香蕉吗？','Can I eat that banana?','不可以。那是资产。','No. That is an asset.'],
+  ['老猴总，你为什么每天都打领带？','Boss, why do you wear a tie every day?','因为专业。也因为它是缝上去的。','Professionalism. Also, it is sewn on.'],
+  ['我今天学了十个词！','I learned ten words today!','很好。明天复习，才算数。','Good. They count once you review them tomorrow.'],
+  ['我们去吃鸡饭吧！','Let’s go eat chicken rice!','可以。这算商务午餐吗？','Fine. Does this count as a business lunch?'],
+  ['“马马虎虎”是什么意思？','What does 马马虎虎 mean?','就是你整理房间的方式。','It describes how you tidy your room.'],
+  ['我想当老板！','I want to be the boss!','先学会说“贵公司”。','First learn to say 贵公司.'],
+  ['香蕉可以报销吗？','Can bananas be expensed?','需要发票。','You need an invoice.'],
+  ['声调好难啊…','Tones are so hard…','买(mǎi)和卖(mài)，搞错了就亏钱。','买 buy vs 卖 sell. Mix them up and you lose money.'],
+  ['我掉下树了！','I fell out of the tree!','失败是成功之母。起来，继续。','Failure is the mother of success. Get up, carry on.'],
+  ['你为什么那么严肃？','Why are you so serious?','我不严肃。我只是在思考季度目标。','I am not serious. I am thinking about quarterly targets.'],
+  ['今天可以不学吗？','Can I skip today?','可以。不过只学三分钟也算。','You may. But even three minutes counts.']
+];
+function feed(){
+  const el = document.querySelector('.hero .duo .mk');
+  if (S.prof.bananas <= 0){ animate(el, 'tilt'); toast('Mongki: 没有香蕉了… Finish a session to earn bananas 🍌'); return; }
+  S.prof.bananas--; S.prof.fed++; touch('prof'); animate(el, 'hop'); confetti('🍌');
+  toast(pick(['Mongki: 好吃！谢谢！','Mongki: 香蕉万岁！','Mongki: 嗯～ yum!','Jumbongki: Expense noted.']));
+  render();
+}
+
+/* ---------- card session ---------- */
+function startSession(limit){
+  const q = buildQueue(limit);
+  if (!q.length){ toast('Nothing due. Go practise!'); return; }
+  session = {q, i:0, hist:[], ok:0, tot:0, learned:[], wrong:[], limit};
+  const d = S.prof.days[dayKey()] || (S.prof.days[dayKey()] = {r:0,n:0,u:0,p:0});
+  if (q.some(x => x.qc)) { d.qc = 1; touch('prof'); }
+  go('session');
+}
+function coachEl(who, kind){
+  const [zh, en] = line(who, kind);
+  return h('div',{class:'say '+T[who].cls, id:'coach', style:'margin:6px 0'}, mk(who, 46, 'idle', true), h('div',{class:'bub'}, h('div',{class:'who'}, T[who].name), h('span',{class:'zh'}, zh), ' ', h('span',{class:'small mute'}, en)));
+}
+const TOPIC_EN = {职场:'the workplace',会议:'meetings',谈判:'negotiations',财务:'finance talk',邮件:'emails',客户:'client work',应酬:'business dinners',物流:'operations',人事:'HR matters',表达:'meetings and calls',客套:'polite business talk'};
+function coachFor(c, who, it, s){
+  let zh, en;
+  if (s.i === 0) [zh, en] = line(who, 'start');
+  else if (it.qc) [zh, en] = ['看看你是不是早就会了','Checking if you already know this one'];
+  else if (it.relearn) [zh, en] = who === 'j' ? ['第二次机会。','Second chance.'] : ['再试一次！','Round two!'];
+  else if (c.t === 'b') [zh, en] = ['生意华语', 'You’ll hear this in ' + (TOPIC_EN[c.b] || 'business') + '.'];
+  else if (c.t === 'c') [zh, en] = ['成语', 'Four characters, one story.'];
+  else if (c.src === 'mistake') [zh, en] = ['你上次说错的', 'From one of your own mistakes'];
+  else if (s.i % 6 === 0) [zh, en] = line(who, 'tip');
+  else [zh, en] = [who === 'j' ? '老猴总的词' : '猴宝的词', who === 'j' ? 'Jumbongki’s word' : 'Mongki’s word'];
+  return h('div',{class:'say '+T[who].cls, id:'coach', style:'margin:6px 0'}, mk(who, 46, 'idle', true), h('div',{class:'bub'}, h('div',{class:'who'}, T[who].name), h('span',{class:'zh'}, zh), ' ', h('span',{class:'small mute'}, en)));
+}
+function react(who, kind){
+  const c = $('#coach'); if (!c) return;
+  const [zh, en] = line(who, kind);
+  c.querySelector('.bub').replaceChildren(h('div',{class:'who'}, T[who].name), h('span',{class:'zh'}, zh), ' ', h('span',{class:'small mute'}, en));
+  animate(c.querySelector('.mk'), kind === 'ok' ? 'hop' : kind === 'no' ? 'tilt' : 'wiggle');
+}
+function vSession(){
+  const s = session; if (!s) return go('today');
+  if (s.i >= s.q.length) return sessionDone();
+  const it = s.q[s.i], c = card(it.k); if (!c){ s.i++; return render(); }
+  const who = ownerOf(c), D = dl();
+  view.append(h('div',{class:'row',style:'margin-top:6px'},
+    h('button',{class:'btn soft', onclick:()=>{ s.q = s.q.slice(0, s.i); render(); }}, 'Finish early'),
+    h('span',{class:'grow'}), h('span',{class:'small mute'}, `${s.q.length - s.i} left`),
+    s.hist.length ? icon('undo','Undo last answer', undo) : null),
+    h('div',{class:'bar'}, h('i',{style:`width:${(s.i/s.q.length*100).toFixed(1)}%`})));
+  view.append(coachFor(c, who, it, s));
+  const box = h('div',{class:'flash'}); view.append(box);
+  const corner = h('div',{class:'corner'}, icon('spk','Play (S)', ()=>speakCard(c)), icon('slow','Play slowly', ()=>speakCard(c, true)), icon('edit','Edit or suspend', ()=>editCard(c.k)));
+  const tag = h('span',{class:'lv'}, `${TYPE[c.t]} · ${LV[c.L].zh}${c.b ? ' · '+c.b : ''}`);
+  if (it.intro) return introCard(box, c, corner, tag, who);
+  const prod = it.dir === 'p';
+  const kind = it.qc ? 'QUICK CHECK · gap finder' : it.learn ? 'FIRST RECALL' : it.fresh ? 'NOW SAY IT' : 'REVIEW';
+  s.revealed = false;
+  if (prod){
+    box.append(corner, h('div',{class:'kind annok'}, kind, ' · in Chinese?'), tag,
+      D >= 5 && c.c ? h('div',{class:'en zh'}, c.c) : h('div',{class:'en'}, c.e),
+      c.t === 'b' && D >= 3 ? h('p',{class:'small mute',style:'margin:0'}, 'Business register') : null);
+    corner.firstChild.style.visibility = 'hidden'; corner.children[1].style.visibility = 'hidden';
+    const plain = stripZh(c.h);
+    if (D <= 1 && it.fresh){
+      const opts = shuffle([c, ...distractors(c, 3)]);
+      box.append(h('div',{class:'opts'}, opts.map(o => h('button',{class:'opt zh', style:'font-size:22px', onclick:e=>mcPick(e.currentTarget, o === c, opts, c)}, o.h))));
+    } else if (D <= 3 && plain.length > 5 && plain.length <= 16 && isCJK(plain)){
+      // long phrases: rebuild from shuffled characters (retrieval without heavy typing)
+      const ch = [...plain]; let order = shuffle(ch.map((x,i)=>i)); if (order.every((x,i)=>x===i)) order.reverse();
+      const built = [], area = h('div',{class:'built', 'aria-live':'polite'}), pool = h('div',{class:'tiles2'});
+      const draw = () => { area.replaceChildren(...built.map((bi,j) => h('span',{style:'cursor:pointer', onclick:()=>{ if (s.revealed) return; built.splice(j,1); draw(); }}, ch[bi])));
+        pool.replaceChildren(...order.map(i => h('button',{disabled: built.includes(i) || s.revealed, onclick:()=>{ built.push(i); draw(); if (built.length === ch.length) showProd(built.map(i=>ch[i]).join('')); }}, ch[i]))); };
+      draw();
+      box.append(h('p',{class:'small mute',style:'margin:0'}, 'Tap the characters in order'), area, pool, h('div',{id:'res'}), h('div',{class:'row',id:'ctl',style:'margin-top:auto'}, h('button',{class:'btn soft', onclick:()=>showProd('')}, 'I don’t know')));
+    } else {
+      const inp = h('input',{class:'txt', id:'ans', autocomplete:'off', autocapitalize:'off', spellcheck:'false', placeholder: D <= 2 ? 'Type pinyin (tones optional) or 汉字' : D <= 3 ? 'Pinyin with tones (ni3hao3 / nǐhǎo) or 汉字' : 'Type 汉字, or pinyin with tones', enterkeyhint:'done'});
+      box.append(inp, h('div',{id:'res'}), h('div',{class:'row',id:'ctl',style:'margin-top:auto'},
+        h('button',{class:'btn big', onclick:()=>showProd(inp.value)}, 'Check'), h('button',{class:'btn soft', onclick:()=>showProd('')}, 'I don’t know')));
+      setTimeout(()=>{ inp.focus(); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !s.revealed){ e.preventDefault(); showProd(inp.value); } }); }, 30);
+    }
+  } else {
+    box.append(corner, h('div',{class:'kind annok'}, kind, ' · what does it mean?'), tag, hzEl(c, S.prof.colour && D <= 2));
+    if (D <= 1) box.append(pyEl(c));
+    else if (D === 3) box.append(h('button',{class:'btn ghost', style:'align-self:flex-start', onclick:e=>{ e.currentTarget.replaceWith(pyEl(c)); s.hint = true; }}, 'Show pinyin (hint)'));
+    if (D <= 2 || it.qc){
+      const opts = shuffle([c, ...distractors(c, 3)]);
+      box.append(h('div',{class:'opts'}, opts.map(o => h('button',{class:'opt', onclick:e=>mcPick(e.currentTarget, o === c, opts, c)}, o.e)),
+        h('button',{class:'opt', style:'color:var(--mute)', onclick:e=>mcPick(e.currentTarget, false, opts, c)}, 'Not sure')));
+    } else {
+      box.append(h('div',{id:'res'}), h('div',{class:'row',id:'ctl',style:'margin-top:auto'}, h('button',{class:'btn big', onclick:showRec}, 'Show answer')));
+    }
+    if (!it.learn) setTimeout(()=>speakCard(c), 200);
+  }
+  view.append(h('p',{class:'small mute',style:'margin-top:10px'}, h('kbd',null,'Space'),' show · ',h('kbd',null,'1–4'),' grade · ',h('kbd',null,'S'),' sound · ',h('kbd',null,'Z'),' undo'));
+
+  function reveal(){
+    const extra = [];
+    extra.push(h('div',{class:'row'}, h('span',{class:'zh',style:'font-size:30px;font-weight:600'}, c.h), pyEl(c,'py')));
+    extra.push(h('div',{class:'en'}, c.e));
+    if (c.o) extra.push(h('p',{class:'small mute',style:'margin:0'}, c.o));
+    if (c.c && D >= 3) extra.push(h('p',{class:'small zh',style:'margin:0'}, '释义：', c.c));
+    if (exGet(c)) extra.push(exampleView(exGet(c)));
+    return extra;
+  }
+  function mcPick(btn, ok, opts, c){
+    if (s.revealed) return; s.revealed = true;
+    btn.parentNode.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+    btn.classList.add(ok ? 'ok' : 'no');
+    if (!ok) [...btn.parentNode.querySelectorAll('.opt')].forEach((b,i) => { if (opts[i] === c) b.classList.add('ok'); });
+    react(who, ok ? 'ok' : 'no');
+    if (!it.learn || !ok) speakCard(c);
+    const res = h('div',{class:'res '+(ok?'ok':'no')}, ...reveal());
+    box.append(res, h('div',{class:'row',style:'margin-top:auto'}, h('button',{class:'btn big', id:'next', onclick:()=>grade(ok ? 3 : 1)}, 'Next →')));
+    setTimeout(()=>$('#next') && $('#next').focus(), 30);
+  }
+  function showRec(){
+    if (s.revealed) return; s.revealed = true;
+    $('#res').replaceWith(h('div',{class:'res'}, ...reveal()));
+    gradeRow(s.hint ? 2 : 3);
+  }
+  function showProd(val){
+    if (s.revealed) return; s.revealed = true;
+    const r = checkZh(val, c, D);
+    react(who, r.v === 'ok' ? 'ok' : r.v === 'close' ? 'close' : 'no');
+    speakCard(c);
+    const inp = $('#ans'); if (inp) inp.disabled = true;
+    $('#res').replaceWith(h('div',{class:'res '+r.v}, h('b',null, r.v === 'ok' ? '✓ ' : r.v === 'close' ? '≈ ' : '✗ ', val ? '' : 'Answer:'), r.why ? h('span',{class:'small'}, ' '+r.why) : null, ...reveal()));
+    gradeRow(r.g);
+  }
+  function gradeRow(sug){
+    s.sug = sug;
+    const st = stOf(c.k + (it.dir||'r')), now = Date.now();
+    const lbl = g => { const n = st ? review(st, g, now) : initSt(g, now); return fmtIvl(n[2] - now); };
+    $('#ctl').replaceWith(h('div',{class:'grades'}, [[1,'Again'],[2,'Hard'],[3,'Good'],[4,'Easy']].map(([g,t]) => h('button',{class: g === sug ? 'sug' : '', onclick:()=>grade(g)}, t, h('small',null, lbl(g))))));
+  }
+  function grade(g){
+    const cid = c.k + (it.dir || 'r'), prev = stOf(cid);
+    s.hist.push({i:s.i, cid, prev, q:s.q.slice(), ok:s.ok, tot:s.tot});
+    if (it.qc){
+      if (g >= 3){ S.cust.kn[c.k] = 1; touch('cust'); }
+      else putSt(cid, initSt(1));
+    } else {
+      putSt(cid, prev ? review(prev, g) : initSt(g));
+      if (it.dir === 'p' && it.fresh) logDay('p');
+      if (g === 1) s.q.splice(Math.min(s.q.length, s.i + 4 + Math.floor(Math.random()*3)), 0, {k:c.k, dir:it.dir, relearn:true});
+    }
+    s.tot++; if (g >= 3) s.ok++; else s.wrong.push(c.h);
+    noteAcc(g >= 3, c); logDay('r'); s.i++; s.hint = false; render();
+  }
+}
+function introCard(box, c, corner, tag, who){
+  const s = session, D = dl();
+  box.append(corner, h('div',{class:'kind annok'}, 'NEW · ', who === 'j' ? 'Jumbongki’s word' : 'Mongki’s word'), tag,
+    hzEl(c, S.prof.colour && D <= 3), pyEl(c), h('div',{class:'en'}, c.e),
+    c.o ? h('p',{class:'small mute',style:'margin:0'}, c.o) : null,
+    c.c ? h('p',{class:'small zh',style:'margin:0'}, '释义：', c.c) : null,
+    c.m ? h('div',{class:'res'}, '💡 ', c.m) : null);
+  const exBox = h('div'); box.append(exBox);
+  if (exGet(c)) exBox.append(exampleUI(c));
+  box.append(h('div',{class:'row'},
+    !exGet(c) ? h('button',{class:'btn soft', onclick:e=>{ e.currentTarget.disabled = true; exBox.replaceChildren(exampleUI(c)); }}, '例句 Example for me') : null,
+    h('button',{class:'btn soft', onclick:async e=>{ e.currentTarget.disabled = true; const b = h('div',{class:'res'}, h('span',{class:'small mute'}, 'Breaking it down…')); exBox.append(b); try { b.replaceWith(breakdownView(await getBreakdown(c))); } catch(err){ b.replaceWith(h('p',{class:'small'}, claudeErr(err))); } }}, '拆字 Break it down')));
+  const inp = h('input',{class:'txt', autocomplete:'off', autocapitalize:'off', spellcheck:'false', placeholder: D <= 2 ? 'Now type it: pinyin or 汉字' : 'Now type it: 汉字 or pinyin with tones'});
+  const go_ = h('button',{class:'btn big', disabled:true, style:'opacity:.45', onclick:done}, 'Got it →');
+  inp.oninput = () => { const r = checkZh(inp.value, c, Math.min(D,2)); const ok = r.v === 'ok'; go_.disabled = !ok; go_.style.opacity = ok ? 1 : .45; if (ok && !inp.dataset.cheered){ inp.dataset.cheered = 1; react(who, 'ok'); } };
+  inp.onkeydown = e => { if (e.key === 'Enter' && !go_.disabled) done(); };
+  box.append(h('div',{class:'kind annok',style:'margin-top:6px'}, 'YOUR TURN · say it in your head, then type it'), inp,
+    h('div',{class:'row',style:'margin-top:auto'}, go_, h('button',{class:'btn soft', onclick:done}, 'Skip')));
+  setTimeout(()=>speakCard(c), 200);
+  function done(){ s.learned.push(c.k); logDay('n'); s.i++; render(); }
+}
+function undo(){
+  const s = session, x = s.hist.pop(); if (!x) return;
+  if (x.prev) putSt(x.cid, x.prev); else delSt(x.cid);
+  s.i = x.i; s.q = x.q; s.ok = x.ok; s.tot = x.tot; render();
+}
+document.addEventListener('keydown', e => {
+  if (tab !== 'session' || !session || e.target.matches('input,textarea')) return;
+  const it = session.q[session.i]; if (!it) return;
+  if (e.key === 's' || e.key === 'S'){ const c = card(it.k); c && speakCard(c); }
+  else if (e.key === 'z' || e.key === 'Z') undo();
+  else if (e.key === ' '){ e.preventDefault(); const b = document.querySelector('#ctl .btn, #next'); b && b.click(); }
+  else if (/^[1-4]$/.test(e.key)){ const b = document.querySelectorAll('.grades button')[+e.key-1]; b && b.click(); }
+});
+function sessionDone(){
+  const s = session, pct = s.tot ? Math.round(s.ok/s.tot*100) : 100;
+  const earned = Math.max(1, Math.floor(s.ok/8)) + (s.learned.length ? 1 : 0);
+  if (!s.paid){ s.paid = true; gameSession(s, pct); S.prof.bananas += earned; S.prof.lastNew = s.learned.slice(-12); touch('prof');
+    updateLearner(`Reviewed ${s.tot} cards, ${pct}% correct. Learned: ${s.learned.map(k=>card(k)?.h).join('、')}. Missed: ${[...new Set(s.wrong)].slice(0,12).join('、')}.`); }
+  const grade = pct >= 95 ? 'A+ 超出预期' : pct >= 85 ? 'A 优秀' : pct >= 70 ? 'B 良好' : 'C 需改进';
+  confetti();
+  view.append(h('div',{class:'duo',style:'justify-content:center;margin-top:14px'}, mk('m',100,'hop'), mk('j',110,'wiggle')),
+    h('h1',{class:'center'}, '完成了！Session done'),
+    s.lucky ? say('m', h('p',null,'🍌🍌 Lucky banana! Bonus +2 🍌. I didn’t eat them, I swear.')) : null,
+    h('div',{class:'stat'}, h('div',null, h('b',null, s.tot), 'answers'), h('div',null, h('b',null, pct+'%'), 'correct'), h('div',null, h('b',null, '+'+earned+' 🍌'), 'bananas')),
+    pct >= 70 ? say('j', h('p',null, h('b',null,'绩效考核 Performance review: '), grade, '. '), h('p',{class:'small'}, pct >= 85 ? 'Recommendation: proceed to an application task.' : 'Solid. The missed items will return shortly. That is the system working.'))
+      : say('m', h('p',null, 'Tough round! That’s actually good: struggling to remember is what makes words stick. The misses come back in a few minutes.'), h('p',{class:'small mute'}, 'Jumbongki has agreed not to write a performance review today. 🙈')),
+    s.wrong.length ? say('m', h('p',null, 'Tricky ones today: ', h('span',{class:'zh'}, [...new Set(s.wrong)].slice(0,8).join('、')), '. They’ll come back soon, no stress!')) : say('m', h('p',null, '一个都没错？！ You’re making me look bad 🙈')),
+    h('h2',null,'Now use them (4 min)'), h('div',{class:'tiles'}, suggestPractice().map(tileEl)),
+    h('div',{class:'row',style:'margin-top:14px'}, h('button',{class:'btn soft', onclick:()=>go('today')}, 'Back to Today')));
+  session.q = [];
+}
+
+/* ---------- game layer: XP, ranks, badges, quests, time spent ---------- */
+const G = () => { const p = S.prof; return p.g || (p.g = {xp:0, tt:0, ach:{}, cnt:{}, q:{d:'', c:0}, maxL:1, last:''}); };
+const cnt = k => G().cnt[k] || 0;
+const bump = (k, n=1) => { G().cnt[k] = cnt(k) + n; };
+const dayRec = () => { const k = dayKey(); return S.prof.days[k] || (S.prof.days[k] = {r:0,n:0,u:0,p:0,t:0}); };
+const fmtT = s => s < 60 ? Math.round(s)+'s' : s < 3600 ? Math.round(s/60)+' min' : (s/3600).toFixed(1)+' h';
+const RANKS = [
+  [0,'实习生','Intern','🐒'], [100,'助理','Assistant','📎'], [300,'专员','Specialist','📋'], [700,'主管','Supervisor','🧾'],
+  [1500,'经理','Manager','💼'], [3000,'总监','Director','🏢'], [6000,'副总','Vice President','🥈'], [12000,'首席香蕉官','Chief Banana Officer','🍌👑']];
+const rankIdx = xp => { let r = 0; RANKS.forEach((x,i) => { if (xp >= x[0]) r = i; }); return r; };
+function addXp(n){
+  const g = G(), before = rankIdx(g.xp); g.xp += n; const after = rankIdx(g.xp);
+  if (after > before){ const r = RANKS[after]; banner('📈', `晋升 Promoted: ${r[1]} ${r[2]}`, after >= 6 ? '老猴总：……我为你骄傲。哼。' : '老猴总：晋升通知已发出。别骄傲。', 'j'); confetti('📈✨🍌'); }
+}
+/* badges: [id, group, icon, zh, en, how, test, progress, bananas] */
+const lrn = () => DECK.filter(seen).length;
+const BADGES = [];
+const B = (id, group, icon, zh, en, how, cur, goal, bn=1) => BADGES.push({id, group, icon, zh, en, how, cur, goal, bn});
+[[3,'连三天','Three in a Row','🔥'],[7,'尊敬前辈','Respect Your Elder','🐒'],[14,'稳如香蕉指数','Steady Banana Index','📊'],[30,'月度最佳员工','Employee of the Month','🏅'],[60,'六十天攀树','Sixty-Day Climb','🌴'],[100,'百日树王','King of the Tree','👑']]
+  .forEach(([n,zh,en,ic]) => B('st'+n, 'Consistency', ic, zh, en, `Study ${n} days in a row`, () => streakInfo().s, n, n >= 30 ? 5 : n >= 7 ? 3 : 1));
+[[600,'热身','Warm-up','⏱️'],[3600,'第一小时','First Hour','⌛'],[18000,'五小时','Five Hours','🕔'],[36000,'十小时轮班','Ten-Hour Shift','🕙'],[90000,'二十五小时','Twenty-Five Hours','🌓'],[180000,'五十小时','Half a Hundred','🌗'],[360000,'百小时','Centurion','💯']]
+  .forEach(([s,zh,en,ic],i) => B('tt'+s, 'Time spent', ic, zh, en, `Spend ${fmtT(s)} actively learning`, () => G().tt, s, i < 2 ? 1 : i < 4 ? 3 : 5));
+B('day30m','Time spent','🧠','深度工作','Deep Work','Learn for 30 minutes in one day',() => dayRec().t || 0, 1800, 2);
+[[10,'种子','Seedling','🌱'],[50,'嫩芽','Sprout','🌿'],[100,'小树','Sapling','🌳'],[250,'香蕉串','Banana Bunch','🍌'],[500,'香蕉堆','Banana Stash','🧺'],[1000,'千词会员','Thousand Club','🏆'],[2500,'词海','Word Ocean','🌊']]
+  .forEach(([n,zh,en,ic],i) => B('w'+n, 'Words', ic, zh, en, `Start learning ${n} words`, lrn, n, i < 2 ? 1 : i < 4 ? 3 : 5));
+[[10,'热手','Hot Hand'],[25,'火力全开','On Fire'],[50,'势不可挡','Unstoppable']].forEach(([n,zh,en]) => B('run'+n, 'Skill', '🎯', zh, en, `Get ${n} answers right in a row`, () => cnt('best'), n, 2));
+B('perfect1','Skill','✨','零失误','Flawless','Finish a session of 10+ answers with none wrong',() => cnt('perfect'),1,2);
+B('perfect5','Skill','💎','完美主义','Five Flawless','Five flawless sessions',() => cnt('perfect'),5,4);
+B('fix5','Skill','🩹','错题终结者','Mistake Slayer','Get 5 of your own past mistakes right',() => cnt('fix'),5,3);
+B('sess10','Consistency','📅','十次开会','Ten Meetings','Finish 10 sessions',() => cnt('sess'),10,2);
+B('sess50','Consistency','🗓️','五十次开会','Fifty Meetings','Finish 50 sessions',() => cnt('sess'),50,4);
+const PRAC = [['chat','开口','First Words','🗣️','Finish a chat with Mongki'],['role','初次谈判','First Negotiation','🤝','Finish a business role-play'],['up','升级达人','Say It Better','⬆️','Finish a 升级表达'],['idiom','成语入门','Idiom Initiate','📜','Finish a 成语故事'],['email','商务文书','Email Etiquette','✉️','Finish a business email'],['write','造句小能手','Sentence Smith','✍️','Finish a 造句 round'],['tones','耳朵开光','Tuned Ears','👂','Finish a tone trainer round'],['dict','听写达人','Dictation Dynamo','📝','Finish a dictation'],['read','小书虫','Bookworm','📖','Finish a graded reading']];
+PRAC.forEach(([k,zh,en,ic,how]) => B('k_'+k,'Practice',ic,zh,en,how,() => cnt('k_'+k),1,1));
+B('explorer','Practice','🧭','全能选手','All-Rounder','Finish every kind of practice at least once',() => PRAC.filter(p => cnt('k_'+p[0]) > 0).length, PRAC.length, 5);
+B('cards3','Practice','📇','人脉达人','Networker','Collect 3 名片',() => Object.keys(S.prof.cards||{}).length,3,2);
+B('cards12','Practice','🗂️','名片大王','Rolodex Master','Collect all 12 名片',() => Object.keys(S.prof.cards||{}).length,12,6);
+[[2,'简单','Easy'],[3,'中等','Medium'],[4,'难','Hard'],[5,'专家','Expert']].forEach(([L,zh,en]) => B('lv'+L,'Level',['','','🪜','⛰️','🏔️','🚀'][L],'升到'+zh,'Reached '+en,`Study at ${en} difficulty`,() => G().maxL, L, L*2 - 1));
+B('back','Habit','🤝','欢迎回来','Welcome Back','Come back after 3+ days away. No guilt, just bananas.',() => cnt('back'),1,2);
+B('early','Habit','🌅','早起的猴','Early Bird','Finish a session before 8am',() => cnt('early'),1,1);
+B('night','Habit','🌙','夜猫子','Night Owl','Finish a session after 10pm',() => cnt('night'),1,1);
+B('chest7','Habit','🎁','宝箱猎人','Chest Hunter','Open 7 daily chests',() => cnt('chests'),7,4);
+let achQ = [], achBusy = false;
+function banner(icon, title, sub, who){
+  achQ.push({icon, title, sub, who}); if (!achBusy) nextBanner();
+}
+function nextBanner(){
+  const x = achQ.shift(); if (!x){ achBusy = false; return; } achBusy = true;
+  const el = h('div',{class:'ach', role:'status'}, h('span',{class:'ic'}, x.icon), h('div',null, h('b',null, x.title), h('div',{class:'small'}, x.sub)), x.who ? mk(x.who, 34) : null);
+  document.body.append(el); requestAnimationFrame(() => el.classList.add('on'));
+  setTimeout(() => { el.classList.remove('on'); setTimeout(() => { el.remove(); nextBanner(); }, 250); }, 3600);
+}
+let chkT = 0;
+function gameCheck(now=false){ try { gameCheck0(now); } catch(e){ console.warn('game', e); } }
+function gameCheck0(now=false){
+  if (!S.prof.ob) return;
+  if (!now){ if (!chkT) chkT = setTimeout(() => { chkT = 0; gameCheck(true); }, 400); return; }
+  const g = G(); g.maxL = Math.max(g.maxL || 1, dl());
+  let changed = false;
+  for (const b of BADGES){
+    if (g.ach[b.id]) continue;
+    if (b.cur() >= b.goal){
+      g.ach[b.id] = Date.now(); changed = true; S.prof.bananas += b.bn; addXp(20 + b.bn*5);
+      banner(b.icon, `徽章 Badge: ${b.zh}`, `${b.en} · +${b.bn} 🍌`, b.group === 'Time spent' || b.group === 'Level' || b.group === 'Habit' ? 'j' : 'm'); confetti(b.icon + '✨🍌');
+    }
+  }
+  if (changed) touch('prof');
+}
+/* hooks */
+function gameAnswer(ok, card){ try { gameAnswer0(ok, card); } catch(e){ console.warn('game', e); } }
+function gameAnswer0(ok, card){
+  const g = G(); bump('ans'); if (ok){ bump('ok'); g.run = (g.run||0) + 1; if (g.run > cnt('best')) g.cnt.best = g.run; if (card && card.src === 'mistake') bump('fix'); } else g.run = 0;
+  addXp(ok ? 2 : 1); gameCheck();
+}
+function gameDay(field, n){ try { gameDay0(field, n); } catch(e){ console.warn('game', e); } }
+function gameDay0(field, n){ addXp(({r:0,n:5,p:3,u:15})[field] * n || 0); const d = dayRec(), g = G(), today = dayKey();
+  if (g.last !== today){ if (g.last && (Date.parse(today) - Date.parse(g.last)) / DAY >= 3){ bump('back'); } g.last = today; }
+  gameCheck(); }
+function gameSession(s, pct){ try { gameSession0(s, pct); } catch(e){ console.warn('game', e); } }
+function gameSession0(s, pct){
+  bump('sess'); if (s.tot >= 10 && s.wrong.length === 0) bump('perfect');
+  const hr = new Date().getHours(); if (hr < 8) bump('early'); if (hr >= 22) bump('night');
+  if (Math.random() < 0.2){ s.lucky = 2; S.prof.bananas += 2; }
+  addXp(10); gameCheck();
+}
+/* time spent: counts only while the page is visible and you've touched it in the last 45 s */
+let lastAct = Date.now(), tickN = 0;
+['pointerdown','keydown','scroll','touchstart'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, {passive:true, capture:true}));
+setInterval(() => {
+  if (!S.prof.ob || document.visibilityState !== 'visible' || Date.now() - lastAct > 45000) return;
+  const d = dayRec(); d.t = (d.t || 0) + 1; G().tt += 1; tickN++;
+  if (tickN % 15 === 0){ touch('prof'); gameCheck(); }
+}, 1000);
+/* daily quests + chest */
+const QUESTS = [
+  {id:'t', zh:'学习五分钟', en:'Study 5 minutes', cur:() => dayRec().t || 0, goal:300, show:v => fmtT(v) + ' / 5 min'},
+  {id:'r', zh:'回答十五张卡', en:'Answer 15 cards', cur:() => dayRec().r || 0, goal:15, show:(v,g) => Math.min(v,g) + ' / ' + g},
+  {id:'u', zh:'一个练习', en:'One practice task', cur:() => dayRec().u || 0, goal:1, show:(v,g) => Math.min(v,g) + ' / ' + g}];
+function claimChest(){
+  const g = G(); if (g.q.d === dayKey() && g.q.c) return;
+  g.q = {d:dayKey(), c:1}; const n = 2 + Math.floor(Math.random()*3), gold = Math.random() < 0.25;
+  S.prof.bananas += n + (gold ? 5 : 0); bump('chests'); addXp(gold ? 40 : 15); touch('prof');
+  confetti(gold ? '🌟🍌✨' : '🎁🍌'); toast(gold ? `Golden banana! 🌟 +${n+5} 🍌` : `Chest opened: +${n} 🍌`); gameCheck(); render();
+}
+function questCard(){
+  const g = G(), done = QUESTS.map(q => q.cur() >= q.goal), all = done.every(Boolean), claimed = g.q.d === dayKey() && g.q.c;
+  const ri = rankIdx(g.xp), r = RANKS[ri], nx = RANKS[ri+1], pct = nx ? (g.xp - r[0]) / (nx[0] - r[0]) * 100 : 100;
+  return h('div',{class:'card quest'},
+    h('div',{class:'row'}, h('b',null, '今日任务 Daily quests'), h('span',{class:'grow'}), h('span',{class:'small mute'}, `${done.filter(Boolean).length}/3`)),
+    QUESTS.map((q,i) => h('div',{class:'q'+(done[i] ? ' ok' : '')}, h('span',{class:'ck'}, done[i] ? '✓' : ''), h('span',{class:'grow'}, h('span',{class:'zh'}, q.zh), ' ', h('span',{class:'small mute'}, q.en)), h('span',{class:'small mute'}, q.show(q.cur(), q.goal)), h('div',{class:'bar'}, h('i',{style:`width:${Math.min(100, q.cur()/q.goal*100)}%`})))),
+    all ? (claimed ? h('p',{class:'small mute',style:'margin:8px 0 0'}, '🎁 Chest opened today. See you tomorrow!') : h('button',{class:'btn big ban',style:'margin-top:8px;width:100%', onclick:claimChest}, '🎁 Open today’s chest')) : h('p',{class:'small mute',style:'margin:8px 0 0'}, 'Finish all three for a surprise chest. Surprises are part of the fun.'),
+    h('div',{class:'rank'}, h('span',{class:'ri'}, r[3]), h('div',{class:'grow'}, h('div',{class:'small'}, h('b',null, r[1]), ' ', r[2], nx ? h('span',{class:'mute'}, `  ·  ${g.xp} / ${nx[0]} XP to ${nx[1]}`) : h('span',{class:'mute'}, `  ·  ${g.xp} XP (top rank!)`)), h('div',{class:'bar'}, h('i',{style:`width:${pct}%`})))));
+}
+function weekTime(){ let s = 0; for (let i=0;i<7;i++){ const d = S.prof.days[dayKey(Date.now()-i*DAY)]; if (d) s += d.t || 0; } return s; }
+function achSection(){
+  const g = G(), got = BADGES.filter(b => g.ach[b.id]).length, bestDay = Math.max(0, ...Object.values(S.prof.days).map(d => d.t || 0));
+  const nextUp = BADGES.filter(b => !g.ach[b.id]).map(b => ({b, p:Math.min(1, b.cur()/b.goal)})).sort((a,b) => b.p - a.p).slice(0,3);
+  const tile = b => { const has = g.ach[b.id], p = Math.min(1, b.cur()/b.goal);
+    return h('button',{class:'badge'+(has ? ' on' : ''), onclick:()=>badgeSheet(b)}, h('span',{class:'bi'}, has ? b.icon : '🔒'), h('b',{class:'zh'}, b.zh), h('span',{class:'small mute'}, b.en), has ? null : h('div',{class:'bar'}, h('i',{style:`width:${p*100}%`}))); };
+  const groups = [...new Set(BADGES.map(b => b.group))];
+  return h('div',null,
+    h('h2',null,'🏆 徽章 Achievements'),
+    h('div',{class:'stat'}, h('div',null, h('b',null, fmtT(g.tt)), 'total time'), h('div',null, h('b',null, fmtT(weekTime())), 'last 7 days'), h('div',null, h('b',null, `${got}/${BADGES.length}`), 'badges')),
+    h('p',{class:'small mute'}, `Time counts only while you’re actively using the app. Best day: ${fmtT(bestDay)}. Badges reward effort and showing up, not perfection.`),
+    h('div',{class:'card'}, h('b',null,'Next up'), nextUp.map(({b,p}) => h('div',{class:'q'}, h('span',{class:'bi2'}, b.icon), h('span',{class:'grow'}, h('span',{class:'zh'}, b.zh), ' ', h('span',{class:'small mute'}, b.how)), h('span',{class:'small mute'}, Math.min(b.goal, Math.floor(b.cur())) + '/' + b.goal), h('div',{class:'bar'}, h('i',{style:`width:${p*100}%`}))))),
+    groups.map(gr => h('div',null, h('p',{class:'small',style:'margin:12px 0 4px'}, h('b',null, gr)), h('div',{class:'badges'}, BADGES.filter(b => b.group === gr).map(tile)))));
+}
+function badgeSheet(b){
+  closePeek(); const g = G(), has = g.ach[b.id];
+  const sh = h('div',{class:'sheet', role:'dialog'}, h('div',{class:'grab'}),
+    h('div',{class:'row'}, h('span',{class:'sheet-big',style:'font-size:46px'}, has ? b.icon : '🔒'), h('div',{class:'grow'}, h('h2',{style:'margin:0'}, b.zh), h('div',{class:'small mute'}, b.en))),
+    h('p',null, b.how), has ? h('p',{class:'small'}, `Unlocked ${new Date(has).toLocaleDateString()} · +${b.bn} 🍌`) : h('p',{class:'small'}, `Progress: ${Math.min(b.goal, Math.floor(b.cur()))} / ${b.goal} · reward +${b.bn} 🍌`),
+    h('div',{class:'row'}, h('button',{class:'btn ghost', onclick:closePeek}, 'Close')));
+  const wrap = h('div',{id:'peek'}, h('div',{class:'ov', onclick:closePeek}), sh); document.body.append(wrap); requestAnimationFrame(() => wrap.classList.add('on'));
+}
+
+/* ---------- small pinyin on Chinese text + tappable words ---------- */
+let DICTW = {}, DICTC = {};
+const GOLINK = {today:['today'], practice:['use'], library:['lib'], me:['me']};
+function goLink(id){
+  if (GOLINK[id]) return go(GOLINK[id][0]);
+  if (MODES[id]) return go('use', id);
+}
+function linkLabel(id){ const m = MODES[id]; return m ? m.zh + ' ' + m.en : ({today:'今天 Today', practice:'练习 Practice', library:'词库 Words', me:'我 Me'}[id] || id); }
+function charPy(ch){ const d = DICTC[ch]; return d ? d[0] : ''; }
+function segment(run){
+  const out = []; let i = 0;
+  while (i < run.length){
+    let hit = null;
+    for (let L = Math.min(12, run.length - i); L >= 1; L--){
+      const w = run.substr(i, L), c = BYH[w];
+      if (c){ hit = {w, n:c.n, k:c.k}; break; }
+      const d = DICTW[w]; if (d){ hit = {w, n:d[0]}; break; }
+    }
+    if (!hit) hit = {w:run[i], n:charPy(run[i])};
+    out.push(hit); i += hit.w.length;
+  }
+  return out;
+}
+function zwEl(seg, inert){
+  const ch = [...seg.w], ss = (seg.n || '').split(/\s+/).filter(Boolean);
+  const el = h('span',{class:'zw'+(inert ? ' zi' : ''), 'data-w':seg.w}); el.lang = 'zh';
+  const rt = (txt, s) => h('rt',{class:S.prof.colour && s ? 't'+toneOf(s) : ''}, txt);
+  if (ss.length === ch.length){
+    ch.forEach((x,i) => el.append(h('ruby', null, x, rt(numToMark(ss[i].toLowerCase()), ss[i]))));
+  } else if (ss.length){
+    el.append(h('ruby', null, seg.w, rt(ss.map(s => numToMark(s.toLowerCase())).join(' '), ss[0])));
+  } else el.append(seg.w);
+  return el;
+}
+const ANN_SKIP = '#pyt,.brand,.zw,ruby,rt,.flash,.opt,.opts,.noann,summary,input,textarea,select,option,.pill,.toast,.who,.stat,.sheet-big,script,style,.tonebtns';
+const ANN_RE = /(⟦\w+⟧)|([㐀-鿿]+)/g;
+const annSkipped = el => { const s = el.closest(ANN_SKIP); if (!s) return false; if (s.matches('.flash') && el.closest('.res')) return false; if (s.matches('.cardpill')) return false; const a = el.closest('.annok'); return !(a && s.contains(a)); };
+function annotateNode(root){
+  if (!root || !root.nodeType) return;
+  const base = root.nodeType === 3 ? root.parentElement : root;
+  if (!base || (root.nodeType === 3 && annSkipped(base))) return;
+  const nodes = [];
+  if (root.nodeType === 3) nodes.push(root);
+  else {
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode:n => /[㐀-鿿]|⟦/.test(n.nodeValue) && n.parentElement && !annSkipped(n.parentElement) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+    while (tw.nextNode()) nodes.push(tw.currentNode);
+  }
+  for (const n of nodes){
+    const s = n.nodeValue; ANN_RE.lastIndex = 0; let last = 0, m; const frag = document.createDocumentFragment();
+    while ((m = ANN_RE.exec(s))){
+      if (m.index > last) frag.append(s.slice(last, m.index));
+      if (m[1]){ const id = m[1].slice(1,-1); if (GOLINK[id] || MODES[id]) frag.append(h('button',{class:'navlink', onclick:e=>{ e.stopPropagation(); goLink(id); }}, '↗ ' + linkLabel(id))); else frag.append(m[1]); }
+      else { const inert = !!(n.parentElement && n.parentElement.closest('button,.tile,a,.it,nav,.lv')); for (const sg of segment(m[2])) frag.append(zwEl(sg, inert)); }
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) frag.append(s.slice(last));
+    n.replaceWith(frag);
+  }
+}
+let annQ = new Set(), annT = 0;
+function annSchedule(n){ annQ.add(n); if (!annT) annT = requestAnimationFrame(() => { annT = 0; const q = [...annQ]; annQ.clear(); for (const x of q) if (x.isConnected !== false) annotateNode(x); }); }
+function initAnnotator(){
+  document.body.classList.toggle('nopy', S.prof.py === false);
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 || n.nodeType === 3) annSchedule(n); }).observe(document.body, {childList:true, subtree:true});
+  document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('.zw:not(.zi)'); if (z){ e.stopPropagation(); if (tab === 'word' && !z.closest('#peek')) openWord(z.dataset.w); else peek(z.dataset.w); } }, true);
+  const b = $('#pyt'); if (b){ b.onclick = () => { S.prof.py = S.prof.py === false; touch('prof'); document.body.classList.toggle('nopy', S.prof.py === false); b.setAttribute('aria-pressed', String(S.prof.py !== false)); toast(S.prof.py === false ? 'Pinyin hidden (tap any word for it)' : 'Pinyin on'); }; b.setAttribute('aria-pressed', String(S.prof.py !== false)); }
+  annSchedule(document.body);
+}
+
+/* ---------- word peek sheet ---------- */
+function pieces(w){
+  const n = w.length, out = []; let i = 0;
+  while (i < n){
+    let L = i === 0 ? n - 1 : n - i, hit = 1;
+    for (; L >= 2; L--){ const s = w.substr(i, L); if (BYH[s] || DICTW[s]){ hit = L; break; } }
+    out.push(w.substr(i, hit)); i += hit;
+  }
+  return out;
+}
+function peek(w){
+  closePeek();
+  const c = BYH[w], d = DICTW[w], chs = [...w].filter(isCJK);
+  const num = c ? c.n : d ? d[0] : charPy(w);
+  const gloss = c ? c.e : d ? d[1] : (DICTC[w] && DICTC[w][1]) || '';
+  const ss = (num || '').split(/\s+/).filter(Boolean);
+  const big = h('div',{class:'sheet-big zh', lang:'zh'}); chs.forEach((x,i) => big.append(h('span',{class:'t'+(ss.length === chs.length ? toneOf(ss[i]) : 5)}, x)));
+  const sh = h('div',{class:'sheet', role:'dialog', 'aria-label':w},
+    h('div',{class:'grab'}),
+    h('div',{class:'row'}, big, h('span',{class:'grow'}), icon('spk','Play', ()=>{ c ? speakCard(c) : speakText(w); })),
+    h('div',{class:'py'}, ss.map((s,i) => h('span',{class:'t'+toneOf(s)}, numToMark(s.toLowerCase()) + (i < ss.length-1 ? ' ' : '')))),
+    h('div',{class:'en'}, gloss || 'No short meaning on file, try Open card or ask a monkey.'),
+    c && c.c ? h('p',{class:'small zh noann'}, '释义：', c.c) : null,
+    chs.length > 1 ? h('div',{class:'chars'}, (pieces(w).length > 1 ? pieces(w) : chs).map(x => h('button',{class:'cbtn', onclick:()=>peek(x)}, h('b',{class:'zh'}, x), h('span',{class:'small'}, numToMark((wordInfo(x).num||'').toLowerCase())), h('span',{class:'small mute'}, (wordInfo(x).gloss||'').split(';')[0].slice(0,24))))) : null,
+    h('div',{class:'row',style:'margin-top:10px'},
+      !session ? h('button',{class:'btn', onclick:()=>{ closePeek(); openWord(w); }}, 'Open page →') : null,
+      c && !session ? h('button',{class:'btn soft', onclick:()=>{ closePeek(); lastNav = {tab, sub}; go('lib', {detail:c.k}); }}, 'Card') : null,
+      !c && num && w.length > 1 ? h('button',{class:'btn soft', onclick:()=>{ if (addCustom(w, num, gloss || '(add meaning)')) toast('Added to your cards'); else toast('Already in your cards'); closePeek(); }}, '+ Add to my cards') : null,
+      h('button',{class:'btn ghost', onclick:closePeek}, 'Close')));
+  const ov = h('div',{class:'ov', onclick:closePeek});
+  const wrap = h('div',{id:'peek'}, ov, sh); document.body.append(wrap);
+  requestAnimationFrame(() => wrap.classList.add('on'));
+}
+function closePeek(){ const p = $('#peek'); if (p) p.remove(); }
+let lastNav = null;
+let errToastAt = 0;
+window.addEventListener('error', e => { if (Date.now() - errToastAt < 5000) return; errToastAt = Date.now(); toast('Hiccup: ' + String(e.message || e).slice(0,90) + (e.lineno ? ' @' + e.lineno + ':' + e.colno : '')); });
+window.addEventListener('unhandledrejection', e => { if (Date.now() - errToastAt < 5000) return; errToastAt = Date.now(); const r = e.reason; toast('Hiccup: ' + String((r && (r.message || r.code)) || r).slice(0,90)); });
+
+/* ---------- the teachers: backstory ---------- */
+const LORE = {
+  m:{
+    name:'Mongki', zh:'吗喽 · 猴宝', tagline:'Chaotic baby. Oldest of the 吗喽 family. Powered by snacks.',
+    bio:[
+      'Small, fluffy, golden-brown, with arms that stick out sideways and a face the colour of pork floss. Mongki is the oldest of the 吗喽 family (the family name for both monkeys is 吗喽; Mongki is just the English name), and will tell you so: “Respect your elder.”',
+      'He is also a professional at pretending not to know things. Ask him a hard question and he will say “huh? is it snack time?”, then quietly give you the right answer.',
+      'His signature moves: a sulky “huwee…” when he’s annoyed, “oso” when he wants a turn, “rlyyy” for emphasis, and “dowan share” when food is involved. He also answers to “curly ongki”.'
+    ],
+    facts:[['Family name','吗喽'],['Real name','Pork floss Mongki'],['Role','Everyday Chinese: words, tones, chat'],['Weakness','Bananas. Any banana.'],['Says','huwee · oso · rlyyy']]
+  },
+  j:{
+    name:'Jumbongki', zh:'吗喽 · 老猴总', tagline:'Former Head of Bananas. Now “between jobs neow”. Wears the tie.',
+    bio:[
+      'Big, pear-shaped, caramel-coloured, in a red-and-white striped tie. Jumbongki arrived this year and was a big deal, running the Banana desk, until the Great Banana Crash. The market fell, then the lights fell, then he fell.',
+      'He retrained as a business consultant and now teaches 生意华语. Deadpan, precise, allergic to sloppy register. Underneath it, he is soft. Very soft. He will deny this: “Hmph.”',
+      'He belongs to the same 吗喽 family as Mongki, and his real name is also pork floss (check the fur). He keeps the minutes of every session, files complaints about unfair word counts, and believes a single well-placed 成语 is worth ten sentences.'
+    ],
+    facts:[['Family name','吗喽'],['Former title','Head of Bananas'],['Status','Post-crash, between jobs neow'],['Role','生意华语, 成语, formal writing'],['Says','hmph · issid · neow']]
+  }
+};
+function showLore(who){
+  closePeek(); const L = LORE[who];
+  const sh = h('div',{class:'sheet lore '+who, role:'dialog'},
+    h('div',{class:'grab'}),
+    h('div',{class:'row'}, mk(who, 84, 'idle'), h('div',{class:'grow'}, h('h2',{style:'margin:0'}, L.name, ' ', h('span',{class:'zh'}, L.zh)), h('p',{class:'small mute',style:'margin:2px 0 0'}, L.tagline))),
+    L.bio.map(p => h('p',{class:'small noann',style:'margin:8px 0'}, p)),
+    h('div',{class:'facts'}, L.facts.map(([a,b]) => h('div',null, h('span',{class:'small mute'}, a), h('b',{class:'small'}, b)))),
+    h('div',{class:'row',style:'margin-top:10px'}, h('button',{class:'btn ghost', onclick:closePeek}, 'Close')));
+  const wrap = h('div',{id:'peek'}, h('div',{class:'ov', onclick:closePeek}), sh); document.body.append(wrap); requestAnimationFrame(() => wrap.classList.add('on'));
+}
+
+/* ---------- word pages: a network of words ---------- */
+let wordHist = [], wordBack = null;
+function openWord(w){
+  w = String(w || '').trim(); if (!w) return;
+  closePeek();
+  if (tab !== 'word'){ wordBack = {tab, sub}; wordHist = []; }
+  else if (sub && sub.w && sub.w !== w) wordHist.push(sub.w);
+  go('word', {w});
+}
+function wordBackBtn(){
+  const back = wordHist.length ? '← ' + wordHist[wordHist.length-1] : '← Back';
+  return h('button',{class:'btn soft noann', onclick:()=>{
+    if (wordHist.length){ const p = wordHist.pop(); go('word', {w:p}); }
+    else { const b = wordBack; wordBack = null; b && b.tab !== 'word' && b.tab !== 'session' ? go(b.tab, b.sub) : go('lib'); }
+  }}, back);
+}
+function relatedWords(w){
+  const out = []; const seen = new Set([w]);
+  for (const k in DICTW){ if (k.length > w.length && k.length <= w.length + 2 && k.includes(w)){ out.push(k); } }
+  out.sort((a,b) => a.length - b.length);
+  return out.slice(0, 16);
+}
+function wordInfo(w){
+  const c = BYH[w], d = DICTW[w];
+  const num = c ? c.n : d ? d[0] : (w.length === 1 ? charPy(w) : [...w].map(charPy).join(' '));
+  const gloss = c ? c.e : d ? d[1] : (DICTC[w] && DICTC[w][1]) || '';
+  return {c, num, gloss};
+}
+async function getWordPage(w){
+  S.cust.wp = S.cust.wp || {};
+  if (S.cust.wp[w]) return S.cust.wp[w];
+  const {c, gloss} = wordInfo(w);
+  const r = await ask(sysPrompt('m', `Write a mini dictionary entry for 「${w}」 (${gloss}). Keep Chinese at the learner's level; example sentences at most 14 characters each. Reply {"zh":"1-2 simple Chinese sentences explaining the word","en":"1-2 sentence English explanation incl. register/nuance","ex":[{"zh":"...","py":"pinyin with tone marks","en":"English"},{"zh":"...","py":"...","en":"..."}]}`), 'fast');
+  const o = (r && typeof r === 'object') ? r : {};
+  const ex = (Array.isArray(o.ex) ? o.ex : []).map(x => ({zh:String((x && (x.zh||x.sentence))||'').trim(), py:String((x&&x.py)||''), en:String((x&&(x.en||x.english))||'')})).filter(x => x.zh);
+  const e = {zh:String(o.zh||'').trim(), en:String(o.en||'').trim(), ex};
+  if (!e.zh && !e.en && !ex.length) throw {code:'empty', message:'Claude sent no entry'};
+  S.cust.wp[w] = e; touch('cust'); return e;
+}
+function wordEntryView(e){
+  return h('div',null,
+    e.zh ? h('div',{class:'res'}, h('div',{class:'small mute noann'}, '中文'), h('div',{class:'zh'}, e.zh)) : null,
+    e.en ? h('div',{class:'res'}, h('div',{class:'small mute'}, 'English'), h('div',null, e.en)) : null,
+    (e.ex||[]).map(x => h('div',{class:'res'}, h('div',{class:'row'}, h('span',{class:'zh',style:'font-size:18px'}, x.zh), icon('spk','Play', ()=>speakText(x.zh))), x.en ? h('div',{class:'small',style:'margin-top:4px'}, x.en) : null)));
+}
+function vWord(){
+  const w = sub && sub.w || '', chs = [...w].filter(isCJK);
+  const {c, num, gloss} = wordInfo(w);
+  const ss = (num || '').split(/\s+/).filter(Boolean);
+  const big = h('div',{class:'wbig zh noann', lang:'zh'}); chs.forEach((x,i) => big.append(h('span',{class:'t'+(ss.length === chs.length ? toneOf(ss[i]) : 5)}, x)));
+  const chip = (x, extra) => h('button',{class:'cbtn noann', onclick:()=>openWord(x)}, h('b',{class:'zh'}, x), h('span',{class:'small'}, numToMark((wordInfo(x).num||'').toLowerCase())), h('span',{class:'small mute'}, (wordInfo(x).gloss||'').split(';')[0].slice(0,22)));
+  const entryBox = h('div',null);
+  const cached = S.cust.wp && S.cust.wp[w];
+  const load = async btn => {
+    if (btn) btn.disabled = true;
+    entryBox.replaceChildren(h('p',{class:'small mute'}, 'Mongki is writing the entry…'));
+    try { entryBox.replaceChildren(wordEntryView(await getWordPage(w))); }
+    catch(err){ entryBox.replaceChildren(h('p',{class:'small'}, claudeErr(err)), h('button',{class:'btn soft', onclick:e=>load(e.currentTarget)}, 'Try again')); }
+  };
+  if (cached) entryBox.append(wordEntryView(cached));
+  else entryBox.append(h('button',{class:'btn', onclick:e=>load(e.currentTarget)}, '✨ Explain it (Chinese + English, with examples)'));
+  const pcs = (() => { if (chs.length < 2) return []; const seg = pieces(w); return seg.length > 1 ? seg : []; })();
+  const rel = relatedWords(w);
+  const card = h('div',{class:'card wpage'},
+    wordBackBtn(),
+    h('div',{class:'row',style:'margin-top:8px'}, big, h('span',{class:'grow'}), icon('spk','Play', ()=>{ c ? speakCard(c) : speakText(w); })),
+    h('div',{class:'py noann'}, ss.map((s,i) => h('span',{class:'t'+toneOf(s)}, numToMark(s.toLowerCase()) + (i < ss.length-1 ? ' ' : '')))),
+    h('div',{class:'en'}, gloss || 'No short meaning on file.'),
+    c && c.c ? h('p',{class:'small zh'}, '释义：', c.c) : null,
+    entryBox,
+    chs.length > 1 && !(pcs.length === chs.length) ? h('div',null, h('h3',{class:'small mute',style:'margin:14px 0 4px'}, 'Characters'), h('div',{class:'chars'}, chs.map(x => chip(x)))) : null,
+    pcs.length ? h('div',null, h('h3',{class:'small mute',style:'margin:14px 0 4px'}, 'Made of'), h('div',{class:'chars'}, pcs.map(x => chip(x)))) : null,
+    rel.length ? h('div',null, h('h3',{class:'small mute',style:'margin:14px 0 4px'}, 'Words with ' + w), h('div',{class:'chars'}, rel.map(x => chip(x)))) : null,
+    h('div',{class:'row',style:'margin-top:14px'},
+      c ? h('button',{class:'btn soft', onclick:()=>{ lastNav = {tab, sub}; go('lib', {detail:c.k}); }}, 'Open card') : (w.length > 1 && num ? h('button',{class:'btn soft', onclick:()=>{ addCustom(w, num, gloss || '(add meaning)') ? toast('Added to your cards') : toast('Already in your cards'); render(); }}, '+ Add to my cards') : null)));
+  view.append(card);
+}
+
+/* ---------- pop-ins, bigger chatter, tutorial ---------- */
+BANTER.push(
+  ['今天有什么新词？','What new words today?','先看卡片，再谈新词。','Cards first, new words after.'],
+  ['我的香蕉不见了！','My banana is missing!','我已经立案调查。','I have opened an investigation.'],
+  ['老猴总，什么是“客套话”？','Boss, what is 客套话?','就是你现在不会说的那种话。','The kind of thing you cannot say yet.'],
+  ['我今天要早睡！','I’m sleeping early today!','先复习。睡觉可以排在议程最后。','Review first. Sleep goes last on the agenda.'],
+  ['这个字怎么读？','How do you read this character?','点它。每个字都能点。','Tap it. Every word is tappable.'],
+  ['我觉得我进步了！','I think I’m improving!','数据支持你的看法。','The data supports your view.'],
+  ['要不要来一杯咖啡？','Want a kopi?','我只喝“咖啡乌”。专业。','Only kopi-O for me. Professional.'],
+  ['我们今天开会吗？','Do we have a meeting today?','每天都有。议程：你。','Every day. Agenda: you.'],
+  ['我会说“你好”和“谢谢”！','I can say 你好 and 谢谢!','继续。下一步是“麻烦您了”。','Continue. Next is 麻烦您了.'],
+  ['为什么汉字那么多？','Why are there so many characters?','每一个都是一个小故事。','Each one is a small story.'],
+  ['下雨了，我的毛湿了！','It rained, my fur is wet!','肉松遇水会结块。别出门。','Pork floss clumps in water. Stay in.'],
+  ['我要做五分钟，不多不少。','I’ll do five minutes, no more, no less.','五分钟，足够维持连续天数。','Five minutes keeps the streak alive.'],
+  ['老猴总，你会唱歌吗？','Boss, can you sing?','会议室里不唱歌。','No singing in the boardroom.'],
+  ['“慢慢来”是什么意思？','What does 慢慢来 mean?','别急。你已经在进步了。','No rush. You are already progressing.'],
+  ['我想吃香蕉。','I want a banana.','先完成今日任务。','Finish the daily quest first.'],
+  ['学中文像爬树！','Learning Chinese is like climbing trees!','树很高。但是一天爬一格就够了。','The tree is tall. One branch a day is enough.']);
+let banterShift = 0;
+function banterNow(){ const d = Math.floor(Date.now()/DAY); return BANTER[(d * 7 + 3 + banterShift) % BANTER.length]; }
+
+/* pop-in lines: [who, zh, en, action] */
+const POPS = [
+  ['m','点任何一个汉字，就能看意思！','Tap any Chinese word to see what it means!'],
+  ['j','点“打开页面”，可以一直点下去。','Press “Open page” and keep tapping through words.', {tab:'lib', label:'Words'}],
+  ['m','猴子聊天，不怕说错。','Chat with a monkey. Mistakes are free.', {tab:'use', label:'Practice'}],
+  ['j','五分钟，保持连续天数。','Five minutes keeps your streak.', {tab:'today', label:'Today'}],
+  ['m','今天的任务宝箱开了吗？','Opened today’s chest yet?', {tab:'today', label:'Today'}],
+  ['m','拼音看烦了？右上角“拼”可以关。','Pinyin too much? The 拼 button up top hides it.'],
+  ['j','例句太难？按“更简单”换一句。','Example too hard? Tap ◂ Easier for another.'],
+  ['m','香蕉在这里！完成练习就有。','Bananas here! Finish a task to earn them.', {tab:'today', label:'Today'}],
+  ['j','成语练习：一个成语，胜过十句话。','An idiom beats ten sentences.', {tab:'use', label:'Practice'}],
+  ['m','喝口水，伸伸懒腰～','Sip water, stretch a little~'],
+  ['j','记得备份进度。在“我”里。','Remember to back up progress, under Me.', {tab:'me', label:'Me'}],
+  ['m','错了没关系，猴子也会掉下树。','Wrong is fine. Monkeys fall out of trees too.'],
+  ['j','今天的议程：复习，然后新词。','Agenda: review first, then new words.', {tab:'today', label:'Today'}],
+  ['m','想听慢一点？点“½”喇叭。','Want it slower? Tap the ½ speaker.'],
+  ['j','徽章在“我”里面。解锁几个了？','Badges live under Me. How many unlocked?', {tab:'me', label:'Me'}],
+  ['m','点我的脸，我讲我的故事！','Tap my face and I’ll tell my story!']
+];
+let popLast = -1, popT = 0, popHide = 0, popAct = Date.now();
+['pointerdown','keydown','scroll'].forEach(ev => addEventListener(ev, () => { popAct = Date.now(); }, {passive:true, capture:true}));
+function popBusy(){
+  if (document.hidden || session || S.prof.pop === false || !S.prof.ob) return true;
+  if (document.querySelector('#peek, #tut, #pop, .toast')) return true;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return true;
+  if (Date.now() - popAct > 120000) return true;
+  return false;
+}
+function popShow(){
+  let i; do { i = Math.floor(Math.random()*POPS.length); } while (i === popLast && POPS.length > 1); popLast = i;
+  const [who, zh, en, act] = POPS[i], side = Math.random() < 0.5 ? 'l' : 'r';
+  const close = () => { clearTimeout(popHide); const e = $('#pop'); if (e){ e.classList.remove('on'); setTimeout(() => e.remove(), 300); } };
+  const el = h('div',{id:'pop', class:'side-'+side},
+    mk(who, 58, 'hop', true),
+    h('div',{class:'pbub '+(who === 'j' ? 'j' : 'm')}, h('div',{class:'who'}, T[who].name), h('div',{class:'zh'}, zh), h('div',{class:'small mute noann'}, en),
+      h('div',{class:'row',style:'margin-top:6px;gap:6px'},
+        act ? h('button',{class:'btn soft noann',style:'padding:4px 10px;font-size:13px', onclick:()=>{ close(); go(act.tab); }}, 'Go · ' + act.label) : null,
+        h('button',{class:'btn ghost noann',style:'padding:4px 10px;font-size:13px', onclick:close}, 'OK'))));
+  document.body.append(el); requestAnimationFrame(() => el.classList.add('on'));
+  popHide = setTimeout(close, 15000);
+}
+function popSchedule(){
+  clearTimeout(popT);
+  popT = setTimeout(() => { if (popBusy()){ popT = setTimeout(popSchedule, 30000); return; } popShow(); popSchedule(); }, 150000 + Math.random()*150000);
+}
+function initPop(){ popSchedule(); }
+
+/* ---------- tutorial: the monkeys walk you through ---------- */
+const TUT = [
+  {who:'m', zh:'欢迎！我是吗喽猴宝。', en:'Welcome! I’m Mongki. Let me show you around. It takes about a minute.', tab:'today'},
+  {who:'j', zh:'这是“今天”。每天的复习、任务和宝箱都在这里。', en:'This is Today: your daily reviews, quests and chest.', tab:'today', hl:'nav button[data-tab=today]'},
+  {who:'m', zh:'试试点这个词：猴子。', en:'Try tapping a Chinese word anywhere. A small sheet shows pinyin and meaning.', tab:'today'},
+  {who:'j', zh:'在小窗里点“打开页面”，就进入单词网络。', en:'In the sheet, press Open page. Every word on that page links onward, so you can keep going.', tab:'lib', hl:'nav button[data-tab=lib]'},
+  {who:'m', zh:'“练习”里可以聊天、角色扮演、写作和学成语。', en:'Practice has chat, role-play, writing and idioms. Chat adapts to your level.', tab:'use', hl:'nav button[data-tab=use]'},
+  {who:'j', zh:'按右上角的“拼”，可以显示或隐藏拼音。', en:'The 拼 button shows or hides pinyin everywhere.', tab:'use', hl:'#pyt'},
+  {who:'m', zh:'“我”里有徽章、难度、备份。', en:'Me has badges, difficulty, pop-ins on/off, and backup & restore.', tab:'me', hl:'nav button[data-tab=me]'},
+  {who:'j', zh:'每天五分钟就够了。会议结束。', en:'Five minutes a day is enough. Meeting adjourned. Tap my face or Mongki’s any time for our stories.', tab:'today'}
+];
+let tutI = 0;
+function startTutorial(){ tutI = 0; tutStep(); }
+function tutEnd(){ const e = $('#tut'); if (e) e.remove(); document.querySelectorAll('.tut-hl').forEach(x => x.classList.remove('tut-hl')); }
+function tutStep(){
+  tutEnd(); closePeek(); if (session) return toast('Finish this session first, then ask for the tour.');
+  const s = TUT[tutI]; if (!s) return;
+  if (tab !== s.tab || sub) go(s.tab);
+  if (s.hl){ const t = document.querySelector(s.hl); if (t) t.classList.add('tut-hl'); }
+  const last = tutI === TUT.length - 1;
+  const el = h('div',{id:'tut'},
+    h('div',{class:'tbub '+s.who}, mk(s.who, 56, 'hop', true),
+      h('div',{class:'grow'}, h('div',{class:'who'}, T[s.who].name + '  ·  ' + (tutI+1) + '/' + TUT.length), h('div',{class:'zh'}, s.zh), h('div',{class:'small mute noann'}, s.en))),
+    h('div',{class:'row',style:'margin-top:8px'},
+      h('button',{class:'btn ghost noann', onclick:()=>{ tutEnd(); S.prof.tutDone = 1; touch('prof'); render(); }}, 'Skip tour'), h('span',{class:'grow'}),
+      tutI ? h('button',{class:'btn soft noann', onclick:()=>{ tutI--; tutStep(); }}, '← Back') : null,
+      h('button',{class:'btn noann', onclick:()=>{ if (last){ tutEnd(); S.prof.tutDone = 1; touch('prof'); toast('Tour done! 🍌'); render(); } else { tutI++; tutStep(); } }}, last ? 'Done' : 'Next →')));
+  document.body.append(el);
+}
+
+/* ---------- examples + character breakdowns (Claude, cached) ---------- */
+const EXSPEC = [null,
+  {n:8,  t:'HSK 1–2 only: the simplest everyday words, a very short plain sentence, no idioms, no 把/被 structures'},
+  {n:12, t:'HSK 3–4 words, one simple clause, everyday situation'},
+  {n:16, t:'HSK 5–6 words, may include a 把/被 pattern or a connector like 因为/所以, work or opinion setting'},
+  {n:22, t:'business register, natural workplace sentence, may include a common 成语'},
+  {n:28, t:'formal written register (书面语), polished, may include a rarer 成语'}];
+const exKey = (c, lv) => c.k + '|' + (lv || dl());
+const exGet = (c, lv) => (S.cust.ex || {})[exKey(c, lv)];
+async function getExample(c, lv){
+  lv = lv || dl(); const sp = EXSPEC[lv];
+  const r = await ask(sysPrompt(ownerOf(c), `Write ONE natural example sentence using 「${c.h}」 (${c.e}) pitched at difficulty ${lv}/5 (${LV[lv].en}). Rules: at most ${sp.n} Chinese characters; ${sp.t}. Every other word in the sentence must be at or below that level, so an easy level never gets hard vocabulary.${c.t === 'b' ? ' Business setting.' : c.t === 'c' ? ' Show how this 成语 is really used.' : ''} Reply {"zh":"...","py":"pinyin with tone marks","en":"English"}`), 'fast');
+  const o = (r && typeof r === 'object') ? r : {};
+  const zh = String(o.zh || o.sentence || o.chinese || o.example || '').trim();
+  if (!zh) throw {code:'empty', message:'Claude sent no sentence'};
+  const x = {zh, py:String(o.py || o.pinyin || ''), en:String(o.en || o.english || o.translation || '')};
+  S.cust.ex = S.cust.ex || {}; S.cust.ex[exKey(c, lv)] = x; touch('cust'); return x;
+}
+function exampleUI(c, lv){
+  lv = Math.max(1, Math.min(5, lv || dl()));
+  const box = h('div');
+  const draw = (l, x) => {
+    box.replaceChildren(exampleView(x),
+      h('div',{class:'row',style:'margin-top:6px'}, h('span',{class:'small mute noann'}, 'Level '+l+' · '+LV[l].en),
+        l > 1 ? h('button',{class:'btn ghost noann',style:'padding:4px 10px;font-size:13px', onclick:()=>step(l-1)}, '◂ Easier') : null,
+        l < 5 ? h('button',{class:'btn ghost noann',style:'padding:4px 10px;font-size:13px', onclick:()=>step(l+1)}, 'Harder ▸') : null));
+  };
+  const step = async l => {
+    const cached = exGet(c, l); if (cached) return draw(l, cached);
+    box.replaceChildren(h('p',{class:'small mute'}, 'Writing a level '+l+' example…'));
+    try { draw(l, await getExample(c, l)); } catch(err){ box.replaceChildren(h('p',{class:'small'}, claudeErr(err))); }
+  };
+  step(lv); return box;
+}
+function exampleView(x){
+  x = x || {zh:'', py:'', en:''};
+  const showPy = dl() <= 3 && S.prof.py === false;
+  return h('div',{class:'res'}, h('div',{class:'row'}, h('span',{class:'zh',style:'font-size:18px'}, x.zh), icon('spk','Play', ()=>speakText(x.zh))),
+    x.py && S.prof.py === false ? (showPy ? h('div',{class:'small mute'}, x.py) : h('details',null, h('summary',{class:'small'},'pinyin'), h('div',{class:'small mute'}, x.py))) : null,
+    x.en ? h('div',{class:'small',style:'margin-top:4px'}, x.en) : null);
+}
+async function getBreakdown(c){
+  if (S.cust.br[c.k]) return S.cust.br[c.k];
+  const r = await ask(sysPrompt(ownerOf(c), `Break down 「${c.h}」 (${c.n}; ${c.e}) for memory: for each character give its meaning and the components/radicals that help remember it, then ONE vivid mnemonic tying sound + meaning together.${S.prof.canto ? ' Add the Cantonese reading (Jyutping) of the word and whether it helps.' : ''}${c.t === 'c' ? ' Also the literal meaning and a one-line origin story.' : ''} Keep it under 90 words total. Reply {"chars":[{"c":"字","m":"meaning","parts":"components"}],"mnemonic":"...","canto":"... or empty","origin":"... or empty"}`), 'fast');
+  S.cust.br[c.k] = r; touch('cust'); return r;
+}
+function breakdownView(r){
+  return h('div',{class:'res'}, (r.chars||[]).map(x => h('div',{class:'row'}, h('b',{class:'zh',style:'font-size:20px'}, x.c), h('span',null, x.m), h('span',{class:'small mute'}, x.parts))),
+    r.origin ? h('p',{class:'small'}, '📜 ', r.origin) : null, r.mnemonic ? h('p',{class:'small'}, '💡 ', r.mnemonic) : null, r.canto ? h('p',{class:'small'}, '粤 ', r.canto) : null);
+}
+
+/* ---------- practice hub ---------- */
+const SCEN = [
+  {id:'intro', zh:'自我介绍', en:'Networking intro at an event', role:'a director you meet at a Singapore trade networking event'},
+  {id:'client', zh:'第一次见客户', en:'First meeting with a client', role:'王总, a potential client from Shanghai visiting your office'},
+  {id:'price', zh:'报价与砍价', en:'Quotation and bargaining', role:'a tough procurement manager who wants 15% off your quotation'},
+  {id:'report', zh:'开会汇报', en:'Reporting progress in a meeting', role:'your department head asking about project progress and risks'},
+  {id:'complain', zh:'处理客户投诉', en:'Handling a complaint', role:'an unhappy customer whose order arrived late and damaged'},
+  {id:'dinner', zh:'应酬饭局', en:'Business dinner and toasts', role:'a senior partner hosting a dinner, expecting toasts and small talk'},
+  {id:'call', zh:'电话会议', en:'Conference call', role:'a supplier on a call with a bad connection, discussing delivery dates'},
+  {id:'raise', zh:'跟老板谈加薪', en:'Asking for a raise', role:'your boss, friendly but budget-conscious'},
+  {id:'interview', zh:'面试', en:'Job interview', role:'an interviewer for a role related to the learner’s field'},
+  {id:'delay', zh:'项目延期', en:'Explaining a delay', role:'a client unhappy that the project will be two weeks late'},
+  {id:'contract', zh:'谈合同条款', en:'Negotiating contract terms', role:'a partner’s legal counterpart discussing payment terms and exclusivity'},
+  {id:'results', zh:'季度业绩汇报', en:'Presenting quarterly results', role:'the regional CEO listening to your quarterly results'}
+];
+const TOPICS = [
+  {zh:'在小贩中心点餐', en:'Ordering at a hawker centre'}, {zh:'周末计划', en:'Weekend plans'}, {zh:'坐地铁问路', en:'Asking the way on the MRT'},
+  {zh:'聊家人', en:'Talking about family'}, {zh:'买东西', en:'Shopping'}, {zh:'看医生', en:'At the clinic'}, {zh:'聊工作', en:'Talking about your work'},
+  {zh:'聊爱好', en:'Your hobbies'}, {zh:'去中国旅行', en:'A trip to China'}, {zh:'过年', en:'Chinese New Year visiting'}];
+const MODES = {
+  chat:   {who:'m', zh:'跟猴宝聊天', en:'Chat with Mongki', tag:'Speaking', run:()=>pickTopic()},
+  role:   {who:'j', zh:'商务情景', en:'Business role-play', tag:'生意华语', run:()=>pickScenario()},
+  up:     {who:'j', zh:'升级表达', en:'Say it better', tag:'Expression', run:()=>vUpgrade()},
+  idiom:  {who:'j', zh:'成语故事', en:'Idiom story', tag:'成语', run:()=>vIdiom()},
+  email:  {who:'j', zh:'商务邮件', en:'Write an email', tag:'Writing', run:()=>vEmail()},
+  write:  {who:'m', zh:'造句', en:'Use today’s words', tag:'Writing', run:()=>vWrite()},
+  tones:  {who:'m', zh:'听声调', en:'Tone trainer', tag:'Offline', run:()=>vTones()},
+  dict:   {who:'m', zh:'听写', en:'Dictation', tag:'Offline', run:()=>vDict()},
+  read:   {who:'m', zh:'阅读', en:'Graded reading', tag:'Reading', run:()=>vRead()}
+};
+function tileEl(id){ const m = MODES[id]; return h('button',{class:'tile', onclick:()=>{ go('use', id); }}, h('span',{class:'tag'}, m.tag), h('span',{class:'zh'}, m.zh), h('b',null, m.en), h('img',{src:T[m.who].img, alt:''})); }
+function suggestPractice(){
+  const out = [], D = dl();
+  out.push(D <= 2 ? 'write' : wants('biz') ? 'role' : 'chat');
+  if (wants('biz') && D >= 2 && !out.includes('role')) out.push('role');
+  else if (wants('idiom') && D >= 3) out.push('idiom');
+  else out.push(D >= 3 ? 'up' : 'chat');
+  out.push(D <= 3 ? 'tones' : 'read');
+  return [...new Set(out)].slice(0,3);
+}
+function vUse(){
+  if (sub && MODES[sub]) return MODES[sub].run();
+  if (sub === 'chatview') return vChat();
+  view.append(h('h1',null,'练习 Practice'),
+    say('m', h('p',null,'Cards put words in your head. This is where they come out of your mouth (and fingers)!')),
+    h('h2',null,'With Mongki 猴宝'), h('div',{class:'tiles'}, ['chat','write','read','tones','dict'].map(tileEl)),
+    h('h2',null,'With Jumbongki 老猴总'), h('div',{class:'tiles'}, ['role','up','idiom','email'].map(tileEl)),
+    !sample ? h('p',{class:'small mute'}, 'Chat, role-play, writing and reading need Claude (open on claude.ai or the Claude app). Tones and dictation work anywhere.') : null);
+}
+function doneTask(kind){ const k = kind || (sub === 'chatview' ? (chat && chat.id ? 'role' : 'chat') : sub); if (k) bump('k_'+k); logDay('u'); S.prof.bananas += 1; touch('prof'); gameCheck(); }
+function recentWords(n=4){
+  const now = Date.now(), last = new Set(S.prof.lastNew || []);
+  let pool = DECK.filter(c => { const st = stOf(c.k+'r'); return st && (last.has(c.k) || (now - st[5] < 3*DAY && st[3] <= 3)); });
+  if (pool.length < n) pool = DECK.filter(c => seen(c));
+  if (pool.length < n) pool = pool.concat(DECK.filter(c => c.L === dl() && !c.src).slice(0, 20));
+  return shuffle(pool).slice(0, n);
+}
+
+/* ---------- chat + role-play engine ---------- */
+let chat = null;
+let chatLv = 0;
+const CHAT_STYLE = [null,
+  'Chat level 1 (very easy): at most 6–8 Chinese characters per line, HSK 1–2 words only, always with pinyin, English gloss on every line. Ask yes/no or either-or questions.',
+  'Chat level 2 (easy): short sentences, HSK 3–4 words, pinyin given, brief English hint only where needed. Ask simple open questions.',
+  'Chat level 3 (medium): natural spoken sentences, HSK 5–6 words, a casual 成语 now and then, explain mostly in simple Chinese with English only for tricky points. Ask for opinions and reasons.',
+  'Chat level 4 (hard): fluent natural Chinese with idiomatic phrases and a business-capable register, explain in Chinese, English only for nuance. Push the learner to give longer answers.',
+  'Chat level 5 (expert): sophisticated, written-style Chinese with 成语 and nuance, like a sharp native friend; explain in Chinese only. Debate and challenge ideas.'];
+function pickTopic(){
+  const cur = chatLv || dl();
+  view.append(back(), h('h1',null,'跟猴宝聊天'), say('m', h('p',null,'Chat with me at any level! Pick how hard you want the Chinese, then pick a topic. I’ll adjust my words and my explanations to match, and fix one thing at a time.')),
+    h('p',{class:'small mute',style:'margin:8px 0 4px'}, 'Chat level'),
+    h('div',{class:'dial', role:'group', 'aria-label':'Chat level'}, [1,2,3,4,5].map(L => h('button',{'aria-pressed':String(cur===L), onclick:()=>{ chatLv = L; render(); }}, h('b',{class:'zh'}, LV[L].zh), LV[L].en))),
+    h('p',{class:'small mute'}, CHAT_STYLE[cur].replace(/^Chat level \d \([^)]*\): /,'')),
+    h('div',{class:'tiles'}, TOPICS.map(t => h('button',{class:'tile', onclick:()=>startChat({who:'m', lv:cur, title:t.zh, en:t.en, scene:`Casual chat about: ${t.en}. You are Mongki, chatting as a friend. ${CHAT_STYLE[cur]} Keep your own Chinese and your explanations at exactly this level in every turn.`})}, h('span',{class:'zh'}, t.zh), h('b',null, t.en)))));
+}
+function pickScenario(){
+  const got = S.prof.cards || {};
+  view.append(back(), h('h1',null,'商务情景 Role-play'),
+    say('j', h('p',null,`Choose a scenario. I will play the other party. Complete it and you receive my 名片 (business card). Collected: ${Object.keys(got).length}/${SCEN.length}.`)),
+    h('div',{class:'tiles'}, SCEN.map(s => h('button',{class:'tile', onclick:()=>startChat({who:'j', id:s.id, title:s.zh, en:s.en, scene:`Business role-play: ${s.en}. You (Jumbongki) play ${s.role}. Stay in that role, react realistically, push back a little. The learner plays themselves${S.prof.role ? ' ('+S.prof.role+')' : ''}.`})},
+      h('span',{class:'tag'}, got[s.id] ? '📇 collected' : 'scenario'), h('span',{class:'zh'}, s.zh), h('b',null, s.en)))));
+}
+async function startChat(cfg){
+  chat = {...cfg, msgs:[], turns:0, busy:true, err:null, mist:[]};
+  sub = 'chatview'; render();
+  try {
+    const r = await ask(sysPrompt(cfg.who, `${cfg.scene}\nOpen the conversation with one or two short lines in Chinese and ask the learner something. Also give an example of how the learner could reply. Reply {"reply":"中文","py":"pinyin","en":"English","suggest":"an example reply the learner could give (Chinese)","suggest_en":"English"}`));
+    chat.msgs.push({bot:true, ...r});
+  } catch(e){ chat.err = claudeErr(e); }
+  chat.busy = false; render();
+}
+function botMsg(m, who){
+  const showPy = lvNow() <= 2 && S.prof.py === false, showEn = lvNow() <= 1;
+  const b = h('div',{class:'msg bot'}, h('div',{class:'zh',style:'font-size:17px'}, m.reply),
+    m.py && S.prof.py === false ? (showPy ? h('div',{class:'small mute'}, m.py) : null) : null,
+    h('div',{class:'row',style:'margin-top:4px'}, icon('spk','Play', ()=>speakText(m.reply)),
+      !showPy && m.py && S.prof.py === false ? h('button',{class:'chip', onclick:e=>e.currentTarget.replaceWith(h('div',{class:'small mute'}, m.py))}, 'pinyin') : null,
+      !showEn && m.en ? h('button',{class:'chip', onclick:e=>e.currentTarget.replaceWith(h('div',{class:'small'}, m.en))}, 'English') : (m.en ? h('div',{class:'small'}, m.en) : null)));
+  return h('div',{class:'botrow'}, mk(who, 38), b);
+}
+function vChat(){
+  const c = chat; if (!c) return go('use');
+  const who = c.who, max = 6;
+  view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('span',{class:'small mute'}, `${c.turns}/${max} turns`)),
+    h('h2',null, h('span',{class:'zh'}, c.title), ' · ', c.en));
+  const log = h('div',{class:'chat'});
+  for (const m of c.msgs){
+    if (m.bot) log.append(botMsg(m, who));
+    else { log.append(h('div',{class:'msg me zh'}, m.text)); if (m.fix) log.append(h('div',{class:'msg fix'}, '✏️ ', h('span',{class:'zh'}, m.fix.better), m.fix.why ? h('div',{class:'small'}, m.fix.why) : null)); }
+  }
+  if (c.busy) log.append(h('div',{class:'botrow'}, mk(who,38,'wiggle'), h('div',{class:'msg bot mute'}, '…')));
+  view.append(log);
+  if (c.err) view.append(h('p',{class:'small'}, c.err));
+  if (c.summary){
+    view.append(say(who, h('p',null, c.summary.verdict || ''),
+      c.summary.good ? h('p',{class:'small'}, '👍 ', c.summary.good) : null,
+      (c.summary.learn||[]).length ? h('div',null, h('p',{class:'small'}, 'Phrases worth keeping:'), ...(c.summary.learn).map(x => h('div',{class:'row'}, h('span',{class:'zh'}, x.zh), h('span',{class:'small mute'}, x.en), h('button',{class:'chip', onclick:e=>{ if (addCustom(x.zh, x.pinyin_num||'', x.en)) { e.currentTarget.textContent = 'Saved ✓'; e.currentTarget.disabled = true; } }}, '+ deck')))) : null),
+      c.id && S.prof.cards[c.id] ? h('div',{class:'card center'}, h('div',{style:'font-size:34px'}, '📇'), h('b',null, 'Jumbongki’s 名片 collected: ', c.title), h('p',{class:'small mute'}, 'Jumbongki 老猴总 · Chief Banana Officer · 猴子集团')) : null,
+      h('div',{class:'row'}, h('button',{class:'btn', onclick:()=>go('use')}, 'Done'), h('button',{class:'btn soft', onclick:()=>startChat({...c})}, 'Again')));
+    return;
+  }
+  const last = c.msgs[c.msgs.length-1];
+  const ta = h('textarea',{class:'txt zh', id:'say', placeholder: lvNow() <= 2 ? '用中文回答… (pinyin or English words are OK)' : '用中文回答…', enterkeyhint:'send'});
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); } };
+  view.append(h('div',{class:'compose'}, ta, dict ? icon('mic','Speak', micInto(ta)) : null, icon('send','Send', send)),
+    last && last.suggest ? h('details',null, h('summary',{class:'small'}, 'Stuck? See an example reply'), h('div',{class:'zh'}, last.suggest), h('div',{class:'small mute'}, last.suggest_en||'')) : null,
+    c.turns >= 2 ? h('button',{class:'btn soft', onclick:()=>wrap()}, 'Finish and get feedback') : null);
+  setTimeout(()=>ta.focus(), 30);
+  async function send(){
+    const text = ta.value.trim(); if (!text || c.busy) return;
+    c.msgs.push({text}); c.turns++; c.busy = true; render();
+    const hist = c.msgs.slice(-10).map(m => m.bot ? `${who === 'j' ? 'Jumbongki' : 'Mongki'}: ${m.reply}` : `Learner: ${m.text}`).join('\n');
+    try {
+      const r = await ask(sysPrompt(who, `${c.scene}\nConversation so far:\n${hist}\nRespond to the learner's last message in role. If it has an error (grammar, word choice, tone of voice/register, unnatural phrasing), give ONE fix. If they used English or pinyin, show the Chinese. Reply {"fix":null or {"you":"their phrase","better":"corrected","why":"short reason","meaning":"English meaning of the corrected phrase","pinyin_num":"pinyin with tone numbers"},"reply":"中文","py":"pinyin","en":"English","suggest":"example next reply for learner","suggest_en":"English"}`));
+      const me = c.msgs[c.msgs.length-1]; if (r.fix && r.fix.better) { me.fix = r.fix; c.mist.push(r.fix); }
+      c.msgs.push({bot:true, ...r}); c.err = null;
+    } catch(e){ c.err = claudeErr(e); }
+    c.busy = false;
+    if (c.turns >= max) return wrap();
+    render();
+  }
+  async function wrap(){
+    c.busy = true; render();
+    const hist = c.msgs.map(m => m.bot ? `${who}: ${m.reply}` : `Learner: ${m.text}`).join('\n');
+    try {
+      const r = await ask(sysPrompt(who, `${c.scene}\nThe conversation is over:\n${hist}\nGive a short debrief in character${who === 'j' ? ' (like a performance review; comment on register/politeness too)' : ''}. Pick up to 3 useful phrases the learner should keep (from your lines or better versions of theirs). Reply {"verdict":"1-2 sentences","good":"one thing they did well","learn":[{"zh":"...","en":"...","pinyin_num":"tone numbers"}]}`));
+      c.summary = r; addMistakes(c.mist, c.id ? 'role-play' : 'chat');
+      if (c.id){ S.prof.cards[c.id] = Date.now(); touch('prof'); }
+      doneTask(); confetti(who === 'j' ? '📇✨💼' : '🍌✨');
+      updateLearner(`${c.id ? 'Role-play '+c.en : 'Chat '+c.en}: ${c.turns} turns. Corrections: ${c.mist.map(m=>m.you+'→'+m.better).join('; ')}`);
+    } catch(e){ c.err = claudeErr(e); }
+    c.busy = false; render();
+  }
+}
+function micInto(ta){
+  return async () => {
+    try { const r = await dict.listen({language:'zh-CN'}); if (r && r.text) ta.value = (ta.value ? ta.value + ' ' : '') + r.text; ta.focus(); }
+    catch(e){ toast('Dictation isn’t available here.'); }
+  };
+}
+
+/* ---------- 升级表达: say it better ---------- */
+let up = null;
+function vUpgrade(){
+  up = up || {in:'', r:null, busy:false, err:null, mine:'', fb:null};
+  view.append(back(), h('h1',null,'升级表达 Say it better'),
+    say('j', h('p',null,'Give me something you want to say at work, in English or simple Chinese. I will show you how a native professional would say it, in three registers.')));
+  const ta = h('textarea',{class:'txt', placeholder:'e.g. “Can we push the deadline to next Friday?” or 我觉得这个价格太贵了', value:up.in, oninput:e=>up.in = e.target.value});
+  view.append(ta, h('div',{class:'row',style:'margin-top:8px'}, h('button',{class:'btn tie', disabled:up.busy, onclick:run}, up.busy ? '…' : 'Upgrade it'),
+    h('button',{class:'btn soft', onclick:()=>{ up.in = pick(['Sorry for the late reply.','Can we push the deadline to next Friday?','The price is too high for us.','I disagree with this plan.','Thank you for your help with this project.','Let me check with my boss and get back to you.','We need to cut costs this quarter.']); render(); }}, 'Give me one')));
+  if (up.err) view.append(h('p',{class:'small'}, up.err));
+  if (up.r){
+    for (const v of up.r.versions || []){
+      view.append(h('div',{class:'card'}, h('div',{class:'row'}, h('span',{class:'lv'}, v.label), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(v.zh)),
+          h('button',{class:'chip', onclick:e=>{ if (addCustom(v.zh, v.pinyin_num||'', v.en || up.in, 'mine')) { e.currentTarget.textContent = 'Saved ✓'; e.currentTarget.disabled = true; } }}, '+ deck')),
+        h('p',{class:'zh',style:'font-size:19px;margin:8px 0 2px'}, v.zh), h('p',{class:'small mute',style:'margin:0'}, v.py), v.note ? h('p',{class:'small'}, '💡 ', v.note) : null));
+    }
+    view.append(say('m', h('p',null,'Now hide those and say it yourself! Write your own version using at least one new expression.')),
+      h('textarea',{class:'txt zh', placeholder:'你的版本…', value:up.mine, oninput:e=>up.mine = e.target.value}),
+      h('button',{class:'btn', style:'margin-top:8px', onclick:check}, 'Check mine'));
+    if (up.fb) view.append(say('j', h('p',null, up.fb.ok ? '✓ ' : '✏️ ', up.fb.comment || ''), up.fb.better ? h('p',{class:'zh'}, up.fb.better) : null));
+  }
+  async function run(){
+    if (!up.in.trim()) return; up.busy = true; up.r = null; up.fb = null; up.err = null; render();
+    try { up.r = await ask(sysPrompt('j', `The learner wants to say: "${up.in}". Give three Chinese versions: 1) 口语 casual-but-polite spoken, 2) 职场 professional (meetings/emails), 3) 高级 eloquent (书面语 or a fitting 成语). Each at or slightly above the learner's level for 1–2, version 3 can stretch. Reply {"versions":[{"label":"口语 Casual","zh":"...","py":"pinyin with marks","pinyin_num":"tone numbers","en":"English","note":"why/when to use, one line"}, ...3 items]}`)); }
+    catch(e){ up.err = claudeErr(e); }
+    up.busy = false; render();
+  }
+  async function check(){
+    if (!up.mine.trim()) return; up.fb = {comment:'…'}; render();
+    try { up.fb = await ask(sysPrompt('j', `Target meaning: "${up.in}". Model versions: ${(up.r.versions||[]).map(v=>v.zh).join(' / ')}. The learner wrote: "${up.mine}". Judge naturalness and register. Reply {"ok":true/false,"comment":"one or two short sentences","better":"corrected version or empty"}`), 'fast');
+      if (up.fb.better && !up.fb.ok) addMistakes([{you:up.mine, better:up.fb.better, why:up.fb.comment}], 'upgrade'); doneTask(); }
+    catch(e){ up.fb = {comment:claudeErr(e)}; }
+    render();
+  }
+}
+
+/* ---------- 成语故事 ---------- */
+let idm = null;
+function vIdiom(){
+  if (!idm){
+    const D = dl(), maxL = Math.max(3, D);
+    const learning = DECK.filter(c => c.t === 'c' && seen(c) && (stOf(c.k+'r')[0] < 10));
+    const fresh = DECK.filter(c => c.t === 'c' && !seen(c) && c.L <= maxL);
+    idm = {c: pick(learning.length && Math.random() < 0.4 ? learning : (fresh.length ? fresh.slice(0, 40) : DECK.filter(c => c.t === 'c').slice(0,40))), r:null, busy:true, mine:'', fb:null};
+    (async () => { try { idm.r = await ask(sysPrompt('j', `Teach the 成语 「${idm.c.h}」 (${idm.c.n}; ${idm.c.e}${idm.c.c ? '; 释义：'+idm.c.c : ''}). Tell its origin story in 2–3 sentences, explain the meaning, and show how a professional would use it at work (relevant to the learner). Mention a common misuse if there is one. Reply {"story":"...","meaning":"...","work":"Chinese example sentence","work_py":"pinyin","work_en":"English","misuse":"... or empty","register":"formal/neutral/casual"}`)); } catch(e){ idm.err = claudeErr(e); } idm.busy = false; render(); })();
+  }
+  const c = idm.c;
+  view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('button',{class:'btn soft', onclick:()=>{ idm = null; render(); }}, 'Another one')),
+    h('div',{class:'flash',style:'min-height:0'}, h('div',{class:'kind annok'}, '成语 · ', LV[c.L].zh), hzEl(c, S.prof.colour), pyEl(c), h('div',{class:'en'}, c.e),
+      h('div',{class:'corner'}, icon('spk','Play', ()=>speakCard(c)))));
+  if (idm.busy) view.append(say('j', h('p',null,'Let me tell you a story… 从前…')));
+  if (idm.err) view.append(h('p',{class:'small'}, idm.err));
+  const r = idm.r;
+  if (r){
+    view.append(say('j', h('p',null, '📜 ', r.story), h('p',{class:'small'}, r.meaning), r.misuse ? h('p',{class:'small'}, '⚠️ ', r.misuse) : null),
+      h('div',{class:'card'}, h('div',{class:'row'}, h('span',{class:'lv'}, 'At work · '+(r.register||'')), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(r.work))), h('p',{class:'zh',style:'font-size:18px'}, r.work), h('p',{class:'small mute'}, r.work_py), h('p',{class:'small'}, r.work_en)),
+      say('m', h('p',null,'Your turn! Write a sentence using it, about your own life or work.')),
+      h('textarea',{class:'txt zh', value:idm.mine, oninput:e=>idm.mine = e.target.value, placeholder:`用「${c.h}」造句…`}),
+      h('button',{class:'btn tie', style:'margin-top:8px', onclick:check}, 'Check'));
+    if (idm.fb) view.append(say('j', h('p',null, idm.fb.ok ? '✓ ' : '✏️ ', idm.fb.comment), idm.fb.better ? h('p',{class:'zh'}, idm.fb.better) : null));
+  }
+  async function check(){
+    if (!idm.mine.trim()) return; idm.fb = {comment:'…'}; render();
+    try {
+      idm.fb = await ask(sysPrompt('j', `The learner used the 成语 「${c.h}」 (${c.e}) in: "${idm.mine}". Is it used correctly and naturally (meaning, collocation, register)? Reply {"ok":true/false,"comment":"short","better":"improved sentence or empty"}`), 'fast');
+      if (!seen(c)) { putSt(c.k+'r', initSt(idm.fb.ok ? 3 : 2)); logDay('n'); }
+      if (!idm.fb.ok && idm.fb.better) addMistakes([{you:idm.mine, better:idm.fb.better, why:idm.fb.comment}], 'idiom');
+      doneTask();
+      if (idm.fb.ok) confetti('📜✨');
+    } catch(e){ idm.fb = {comment:claudeErr(e)}; }
+    render();
+  }
+}
+
+/* ---------- 商务邮件 ---------- */
+let em = null;
+function vEmail(){
+  if (!em){
+    em = {brief:null, busy:true, text:'', fb:null};
+    (async () => { try { em.brief = await ask(sysPrompt('j', `Create a short, realistic business email task for the learner, relevant to their work if given. Length suited to their level (Very easy: 2–3 sentences; Expert: a full formal email). Reply {"situation":"English description","to":"recipient","must":["2-3 Chinese phrases they should try to use"],"must_en":["English for each"]}`), 'fast'); } catch(e){ em.err = claudeErr(e); } em.busy = false; render(); })();
+  }
+  view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('button',{class:'btn soft', onclick:()=>{ em = null; render(); }}, 'New task')), h('h1',null,'商务邮件'));
+  if (em.busy) view.append(say('j', h('p',null,'Drafting your assignment…')));
+  if (em.err) view.append(h('p',{class:'small'}, em.err));
+  if (em.brief){
+    view.append(say('j', h('p',null, em.brief.situation), h('p',{class:'small'}, 'To: ', em.brief.to), h('p',{class:'small'}, 'Try to use: ', (em.brief.must||[]).map((x,i) => h('span',{class:'pill zh', title:(em.brief.must_en||[])[i]||'', style:'margin:2px'}, x)))),
+      h('textarea',{class:'txt zh', style:'min-height:160px', value:em.text, oninput:e=>em.text = e.target.value, placeholder:'尊敬的…'}),
+      h('button',{class:'btn tie', style:'margin-top:8px', onclick:check}, 'Submit for review'));
+  }
+  if (em.fb){
+    const f = em.fb;
+    view.append(say('j', h('p',null, h('b',null,'Register: '), '★'.repeat(f.register||3) + '☆'.repeat(5-(f.register||3)), ' · ', f.comment || ''),
+        ...(f.fixes||[]).map(x => h('p',{class:'small'}, h('s',{class:'zh'}, x.you), ' → ', h('b',{class:'zh'}, x.better), ' ', x.why))),
+      f.polished ? h('div',{class:'card'}, h('div',{class:'row'}, h('span',{class:'lv'}, 'Polished version'), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(f.polished))), h('p',{class:'zh',style:'white-space:pre-wrap'}, f.polished)) : null);
+  }
+  async function check(){
+    if (!em.text.trim()) return; em.fb = {comment:'…'}; render();
+    try { em.fb = await ask(sysPrompt('j', `Email task: ${em.brief.situation} (to ${em.brief.to}). Learner's email:\n${em.text}\nReview it like a senior colleague: register/politeness (客套), structure (结论先行), grammar. Reply {"register":1-5,"comment":"one or two sentences","fixes":[{"you":"...","better":"...","why":"short"}] (max 3),"polished":"a polished version at a level slightly above theirs"}`));
+      addMistakes(em.fb.fixes, 'email'); doneTask(); }
+    catch(e){ em.fb = {comment:claudeErr(e)}; }
+    render();
+  }
+}
+
+/* ---------- 造句: use today's words ---------- */
+let wr = null;
+function vWrite(){
+  if (!wr) wr = {words:recentWords(3), ans:{}, fb:{}};
+  view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('button',{class:'btn soft', onclick:()=>{ wr = null; render(); }}, 'New words')),
+    h('h1',null,'造句 Make sentences'), say('m', h('p',null,'Write one sentence with each word. Make it about YOU, it sticks better! Simple is fine.')));
+  for (const c of wr.words){
+    const f = wr.fb[c.k];
+    view.append(h('div',{class:'card'}, h('div',{class:'row'}, h('b',{class:'zh',style:'font-size:22px'}, c.h), pyEl(c,'small'), h('span',{class:'small mute'}, c.e), h('span',{class:'grow'}), icon('spk','Play', ()=>speakCard(c))),
+      h('input',{class:'txt zh', value:wr.ans[c.k]||'', oninput:e=>wr.ans[c.k] = e.target.value, placeholder:`用「${c.h}」…`}),
+      f ? h('div',{class:'res '+(f.ok?'ok':'close'), style:'margin-top:8px'}, f.ok ? '✓ ' : '✏️ ', f.comment || '', f.better ? h('div',{class:'zh'}, f.better) : null) : null));
+  }
+  view.append(h('button',{class:'btn big', onclick:check}, 'Check all'));
+  async function check(){
+    const items = wr.words.filter(c => (wr.ans[c.k]||'').trim()); if (!items.length) return;
+    items.forEach(c => wr.fb[c.k] = {comment:'…'}); render();
+    try {
+      const r = await ask(sysPrompt('m', `Check each sentence: ${items.map(c => `「${c.h}」(${c.e}): "${wr.ans[c.k]}"`).join(' | ')}. Reply {"results":[{"word":"汉字","ok":true/false,"comment":"short, friendly","better":"corrected sentence or empty"}]}`), 'fast');
+      for (const x of r.results || []){ const c = items.find(c => c.h === x.word); if (c){ wr.fb[c.k] = x; if (!x.ok && x.better) addMistakes([{you:wr.ans[c.k], better:x.better, why:x.comment}], 'write'); } }
+      doneTask(); if ((r.results||[]).every(x => x.ok)) confetti();
+    } catch(e){ items.forEach(c => wr.fb[c.k] = {comment:claudeErr(e)}); }
+    render();
+  }
+}
+
+/* ---------- 听声调: tone trainer (offline) ---------- */
+let tn = null;
+function vTones(){
+  if (!tn){
+    let pool = DECK.filter(c => seen(c) && !c.src && syls(c).length <= 3);
+    if (pool.length < 15) pool = pool.concat(DECK.filter(c => c.L === Math.min(dl(),3) && !c.src && syls(c).length <= 2).slice(0, 200));
+    tn = {items: shuffle(pool).slice(0, 10), i:0, sel:[], ok:0, shown:false};
+  }
+  const t = tn;
+  if (t.i >= t.items.length){
+    const pct = Math.round(t.ok/t.items.length*100);
+    if (!t.paid){ t.paid = true; doneTask(); }
+    view.append(back(), h('div',{class:'center'}, mk('m',110, pct >= 70 ? 'hop' : 'tilt')), h('h1',{class:'center'}, `${t.ok}/${t.items.length} tones right`),
+      say('m', h('p',null, pct >= 80 ? '耳朵很灵！Your ears are sharp!' : pct >= 50 ? 'Getting there! Tones 2 and 3 confuse everyone, even me.' : 'Tones are hard at first. A little every day trains your ear.'),
+        S.prof.canto ? h('p',{class:'small'}, 'Cantonese tip: Mandarin has fewer tones, but they don’t map one-to-one. Trust the sound, not your Cantonese instinct.') : null),
+      h('button',{class:'btn', onclick:()=>{ tn = null; render(); }}, 'Again'));
+    return;
+  }
+  const c = t.items[t.i], ss = syls(c), exp = ss.map(toneOf);
+  view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('span',{class:'small mute'}, `${t.i+1}/${t.items.length}`)),
+    h('h1',null,'听声调 Tone trainer'),
+    say('m', h('p',null, 'Listen, then tap the tone of each syllable, one by one.')),
+    h('div',{class:'flash',style:'min-height:0;align-items:center'},
+      h('div',{class:'row'}, h('button',{class:'btn big ban', onclick:()=>speakCard(c)}, '🔊 Play'), h('button',{class:'btn soft', onclick:()=>speakCard(c, true)}, 'Slow')),
+      t.shown || dl() <= 2 ? hzEl(c, false) : h('div',{class:'hz zh', style:'opacity:.15'}, '？'.repeat([...c.h].length)),
+      h('div',{class:'row', style:'font-size:28px;font-weight:700'}, ss.map((s,i) => h('span',{class: t.sel[i] ? 't'+t.sel[i] : 'mute'}, t.sel[i] ? (t.shown ? numToMark(s.replace(/[1-5]$/,'')+t.sel[i]) : ['','ā','á','ǎ','à','a'][t.sel[i]]) : '＿'))),
+      !t.shown ? h('div',{class:'tonebtns', style:'width:100%'}, [1,2,3,4,5].map(n => h('button',{class:'t'+n, onclick:()=>{ t.sel.push(n); if (t.sel.length >= ss.length) mark(); else render(); }}, ['','ā','á','ǎ','à','a'][n], h('div',{class:'small'}, ['','high','rising','dip','falling','neutral'][n])))) : null,
+      t.shown ? h('div',{class:'res '+(t.right ? 'ok' : 'no'), style:'width:100%'}, t.right ? '✓ ' : '✗ ', pyEl(c), h('div',null, c.e)) : null,
+      t.shown ? h('button',{class:'btn big', onclick:()=>{ t.i++; t.sel = []; t.shown = false; render(); }}, 'Next →') : (t.sel.length ? h('button',{class:'btn soft', onclick:()=>{ t.sel.pop(); render(); }}, 'Undo') : null)));
+  setTimeout(()=>{ if (!t.sel.length && !t.shown) speakCard(c); }, 150);
+  function mark(){
+    const alt = expectedPy(c).alts; const got = t.sel.filter(x => x !== 5).join('');
+    t.right = t.sel.join('') === exp.join('') || alt.includes(got) && t.sel.length === exp.length && t.sel.every((x,i) => (x === 5) === (exp[i] === 5));
+    if (t.right) t.ok++; noteAcc(t.right); t.shown = true; render();
+    react('m', t.right ? 'ok' : 'no');
+  }
+}
+
+/* ---------- 听写: dictation (offline) ---------- */
+let dc = null;
+function vDict(){
+  if (!dc){ let pool = DECK.filter(c => seen(c) && !c.src); if (pool.length < 10) pool = pool.concat(DECK.filter(c => c.L === dl() && !c.src).slice(0, 80)); dc = {items: shuffle(pool).slice(0,8), i:0, ok:0, r:null, val:''}; }
+  const d = dc;
+  if (d.i >= d.items.length){
+    if (!d.paid){ d.paid = true; doneTask(); }
+    view.append(back(), h('h1',{class:'center'}, `${d.ok}/${d.items.length} correct`), say('m', h('p',null, d.ok >= 6 ? '听力不错！Great listening!' : 'Listening grows slowly, then suddenly. Keep going!')), h('button',{class:'btn', onclick:()=>{ dc = null; render(); }}, 'Again'));
+    return;
+  }
+  const c = d.items[d.i];
+  const inp = h('input',{class:'txt', id:'dct', autocomplete:'off', autocapitalize:'off', spellcheck:'false', placeholder: dl() >= 4 ? 'Type the 汉字' : 'Type pinyin (with tones if you can) or 汉字', value:d.val, oninput:e=>d.val = e.target.value});
+  inp.onkeydown = e => { if (e.key === 'Enter') d.r ? next() : check(); };
+  view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('span',{class:'small mute'}, `${d.i+1}/${d.items.length}`)), h('h1',null,'听写 Dictation'),
+    h('div',{class:'flash',style:'min-height:0'}, h('div',{class:'row'}, h('button',{class:'btn big ban', onclick:()=>speakCard(c)}, '🔊 Play'), h('button',{class:'btn soft', onclick:()=>speakCard(c, true)}, 'Slow')), inp,
+      d.r ? h('div',{class:'res '+d.r.v}, d.r.v === 'ok' ? '✓ ' : d.r.v === 'close' ? '≈ ' : '✗ ', h('span',{class:'zh',style:'font-size:24px'}, c.h), ' ', pyEl(c,'small'), h('div',null, c.e), d.r.why ? h('div',{class:'small'}, d.r.why) : null) : null,
+      h('button',{class:'btn big', onclick:()=> d.r ? next() : check()}, d.r ? 'Next →' : 'Check')));
+  setTimeout(()=>{ inp.focus(); if (!d.r && !d.val) speakCard(c); }, 100);
+  function check(){ d.r = checkZh(d.val, c, dl()); if (d.r.v === 'ok') d.ok++; noteAcc(d.r.v === 'ok'); render(); }
+  function next(){ d.i++; d.r = null; d.val = ''; render(); }
+}
+
+/* ---------- 阅读: graded reading ---------- */
+let rd = null;
+function vRead(){
+  if (!rd){
+    rd = {busy:true, ans:{}};
+    (async () => { try { rd.r = await ask(sysPrompt(dl() >= 4 ? 'j' : 'm', `Write a short graded reading passage for the learner (Very easy: 40–60 characters; Easy: 80–120; Medium: 150–200; Hard/Expert: 220–300, business or current-affairs register for Hard/Expert). Topic tied to their interests/work/goals and Singapore life. Mostly known words; at most 5 new words, listed in a glossary. Then 2 comprehension questions. Reply {"title":"中文标题","text":"中文","py":"pinyin of the whole text (only if difficulty ≤ 2, else empty)","en":"English translation","glossary":[{"zh":"","py":"","en":"","num":"tone numbers"}],"questions":[{"q":"question (Chinese for Medium+, else English)","options":["","",""],"answer":0}]}`)); } catch(e){ rd.err = claudeErr(e); } rd.busy = false; render(); })();
+  }
+  view.append(h('div',{class:'row'}, back(), h('span',{class:'grow'}), h('button',{class:'btn soft', onclick:()=>{ rd = null; render(); }}, 'New text')), h('h1',null,'阅读 Read'));
+  if (rd.busy) return view.append(say(dl() >= 4 ? 'j' : 'm', h('p',null, 'Writing something just for you…')));
+  if (rd.err) return view.append(h('p',{class:'small'}, rd.err));
+  const r = rd.r;
+  view.append(h('div',{class:'card'}, h('div',{class:'row'}, h('h2',{class:'zh',style:'margin:0'}, r.title), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(r.text))),
+    h('p',{class:'zh',style:'font-size:19px;line-height:1.9'}, r.text), r.py ? h('details',null, h('summary',{class:'small'},'pinyin'), h('p',{class:'small'}, r.py)) : null,
+    h('details',null, h('summary',{class:'small'},'English'), h('p',{class:'small'}, r.en))),
+    h('h3',null,'New words'), h('div',{class:'list'}, (r.glossary||[]).map(g => h('div',{class:'it'}, h('span',{class:'zh'}, g.zh), h('span',{class:'small mute'}, g.py), h('span',{class:'grow small'}, g.en), h('button',{class:'chip', onclick:e=>{ if (addCustom(g.zh, g.num||'', g.en)) { e.currentTarget.textContent = 'Saved ✓'; e.currentTarget.disabled = true; } }}, '+ deck')))));
+  (r.questions||[]).forEach((q,qi) => view.append(h('div',{class:'card'}, h('p',{class:'zh'}, q.q), h('div',{class:'opts'}, (q.options||[]).map((o,oi) => h('button',{class:'opt zh'+(rd.ans[qi] != null ? (oi === q.answer ? ' ok' : rd.ans[qi] === oi ? ' no' : '') : ''), onclick:()=>{ if (rd.ans[qi] != null) return; rd.ans[qi] = oi; noteAcc(oi === q.answer); if (Object.keys(rd.ans).length === r.questions.length) doneTask(); render(); }}, o))))));
+}
+
+/* ---------- 词库: library, search, progress ---------- */
+let libQ = '', libL = 0, libT = '', libN = 60;
+function vLib(){
+  if (sub && sub.detail) return vDetail(sub.detail);
+  view.append(h('h1',null,'词库 Words'));
+  const prog = h('div',{class:'card'});
+  for (let L=1; L<=5; L++){ const {n, s} = lvlCount(L); prog.append(h('div',{class:'row'}, h('b',{class:'zh',style:'width:52px'}, LV[L].zh), h('span',{class:'small grow'}, LV[L].en), h('span',{class:'small mute'}, `${s}/${n}`)), h('div',{class:'bar'}, h('i',{style:`width:${n ? s/n*100 : 0}%`}))); }
+  view.append(prog);
+  const inp = h('input',{class:'txt', placeholder:'Search 汉字, pinyin or English', value:libQ, oninput:e=>{ libQ = e.target.value; libN = 60; draw(); }});
+  view.append(inp, h('div',{class:'chips',style:'margin:8px 0'},
+    [0,1,2,3,4,5].map(L => h('button',{class:'chip','aria-pressed':String(libL===L), onclick:()=>{ libL = L; libN = 60; render(); }}, L ? LV[L].zh : 'All')),
+    [['','All types'],['w','词语'],['c','成语'],['b','生意'],['mine','Mine']].map(([t,l]) => h('button',{class:'chip','aria-pressed':String(libT===t), onclick:()=>{ libT = t; libN = 60; render(); }}, l))));
+  const list = h('div',{class:'list'}); view.append(list);
+  draw();
+  function draw(){
+    const q = libQ.trim().toLowerCase(), qb = parsePy(q).base;
+    const res = DECK.filter(c => (!libL || c.L === libL) && (!libT || (libT === 'mine' ? !!c.src : c.t === libT)) &&
+      (!q || c.h.includes(q) || (qb && syls(c).map(s=>s.replace(/[1-5]/,'')).join('').toLowerCase().startsWith(qb)) || c.e.toLowerCase().includes(q)));
+    list.replaceChildren(h('p',{class:'small mute'}, `${res.length} items`), ...res.slice(0, libN).map(c => {
+      const st = stOf(c.k+'r');
+      return h('div',{class:'it', style:'cursor:pointer', onclick:()=>go('lib', {detail:c.k})}, h('span',{class:'zh'}, c.h), h('span',{class:'small grow'}, c.e), h('span',{class:'lv'}, S.cust.kn[c.k] ? 'known' : st ? fmtIvl(Math.max(0, st[2]-Date.now())) : TYPE[c.t]));
+    }), res.length > libN ? h('button',{class:'btn soft wide', onclick:()=>{ libN += 100; draw(); }}, 'Show more') : null);
+  }
+}
+function vDetail(k){
+  const c = card(k); if (!c) return go('lib');
+  const st = stOf(k+'r'), sp = stOf(k+'p'), who = ownerOf(c);
+  view.append(h('button',{class:'btn soft', onclick:()=>{ const b = lastNav; lastNav = null; b && b.tab !== 'session' && !(b.tab === 'lib' && b.sub && b.sub.detail) ? go(b.tab, b.sub) : go('lib'); }}, lastNav && lastNav.tab !== 'lib' ? '← Back' : '← Words'),
+    h('div',{class:'flash',style:'min-height:0'}, h('div',{class:'corner'}, icon('spk','Play', ()=>speakCard(c)), icon('slow','Slow', ()=>speakCard(c,true))),
+      h('div',{class:'kind annok'}, TYPE[c.t], ' · ', LV[c.L].zh, c.b ? ' · '+c.b : ''), hzEl(c, S.prof.colour), pyEl(c), h('div',{class:'en'}, c.e), c.c ? h('p',{class:'small zh annok'}, '释义：', c.c) : null,
+      h('p',{class:'small mute'}, st ? `Meaning: next in ${fmtIvl(Math.max(0,st[2]-Date.now()))} · ${st[3]} reviews` : S.cust.kn[k] ? 'Marked known' : 'Not learned yet', sp ? ` · Saying it: next in ${fmtIvl(Math.max(0,sp[2]-Date.now()))}` : '')));
+  const ex = h('div'); view.append(ex);
+  if (exGet(c)) ex.append(exampleUI(c));
+  if (S.cust.br[k]) ex.append(breakdownView(S.cust.br[k]));
+  view.append(say(who, h('p',null, who === 'j' ? 'Want it in context, or dissected?' : 'Want an example or a memory trick?')),
+    h('div',{class:'row'},
+      h('button',{class:'btn soft', onclick:async e=>{ e.currentTarget.disabled = true; ex.prepend(exampleUI(c)); e.currentTarget.disabled = false; }}, '例句 Example'),
+      h('button',{class:'btn soft', onclick:async e=>{ e.currentTarget.disabled = true; try { ex.append(breakdownView(await getBreakdown(c))); } catch(err){ toast(claudeErr(err)); } }}, '拆字 Break it down'),
+      !st ? h('button',{class:'btn', onclick:()=>{ putSt(k+'r', [0.3,5,Date.now(),0,0,Date.now()]); delete S.cust.kn[k]; touch('cust'); toast('Added. It’s in today’s reviews.'); render(); }}, 'Learn this now') : null,
+      h('button',{class:'btn ghost', onclick:()=>{ if (S.cust.sus[k]) delete S.cust.sus[k]; else S.cust.sus[k] = 1; touch('cust'); render(); }}, S.cust.sus[k] ? 'Unsuspend' : 'Suspend')),
+    h('details',null, h('summary',null,'Edit this card'),
+      h('input',{class:'txt', id:'ed-e', value:c.e, style:'margin:6px 0'}), h('input',{class:'txt', id:'ed-m', value:c.m||'', placeholder:'Your own memory hook', style:'margin-bottom:6px'}),
+      h('button',{class:'btn soft', onclick:()=>{ S.cust.edits[k] = {...(S.cust.edits[k]||{}), e:$('#ed-e').value.trim() || c.e, m:$('#ed-m').value.trim()}; touch('cust'); toast('Saved'); render(); }}, 'Save')));
+}
+function editCard(k){ session = null; go('lib', {detail:k}); }
+
+/* ---------- 我: profile, settings, collection ---------- */
+function vMe(){
+  const p = S.prof, st = streakInfo(), learned = DECK.filter(seen).length;
+  const known = Object.keys(S.cust.kn).length;
+  view.append(h('div',{class:'hero'}, h('div',null, h('h1',{style:'margin:0'}, p.name || '我'), h('p',{class:'small mute'}, `${LV[p.dl].zh} ${LV[p.dl].en} · ${p.goals.map(g=>GOALS[g].split(' (')[0]).join(', ')}`)), h('div',{class:'duo'}, mk('m',64), mk('j',70))),
+    h('div',{class:'stat'}, h('div',null, h('b',null, learned), 'learning'), h('div',null, h('b',null, '🔥 '+st.s), 'streak'), h('div',null, h('b',null, '🍌 '+p.bananas), `fed ${p.fed}`)),
+    known ? h('p',{class:'small mute'}, `${known} lower-level words confirmed as known by quick checks.`) : null);
+  view.append(h('h2',null,'认识老师 Meet your teachers'), h('div',{class:'teach'},
+    ['m','j'].map(w => h('button',{onclick:()=>showLore(w)}, mk(w,72), h('b',null, LORE[w].name+' '+LORE[w].zh), h('span',{class:'small mute'}, 'Read the backstory')))));
+  view.append(achSection());
+  view.append(h('h2',null,'📇 名片 collection'), h('div',{class:'card'}, h('p',{class:'small mute',style:'margin-top:0'}, 'Jumbongki hands you his business card for each completed role-play.'),
+    h('div',{class:'chips'}, SCEN.map(s => h('span',{class:'pill cardpill', style: p.cards[s.id] ? '' : 'opacity:.35'}, (p.cards[s.id] ? '📇 ' : '▫️ ') + s.zh)))));
+  view.append(h('h2',null,'Difficulty'), dialEl(), h('p',{class:'small mute'}, LV[p.dl].note));
+  view.append(h('h2',null,'About you'), h('div',{class:'card'},
+    h('label',{class:'small'},'Name'), h('input',{class:'txt', value:p.name, onchange:e=>{ p.name = e.target.value.trim(); touch('prof'); }}),
+    h('p',{class:'small',style:'margin-top:10px'},'Goals'), h('div',{class:'chips'}, Object.entries(GOALS).map(([k,v]) => h('button',{class:'chip','aria-pressed':String(p.goals.includes(k)), onclick:()=>{ const i = p.goals.indexOf(k); i < 0 ? p.goals.push(k) : p.goals.length > 1 && p.goals.splice(i,1); touch('prof'); render(); }}, v))),
+    h('p',{class:'small',style:'margin-top:10px'},'Background'), h('select',{class:'sel', onchange:e=>{ p.bg = e.target.value; touch('prof'); }}, Object.entries(BG).map(([k,v]) => h('option',{value:k, selected:p.bg===k}, v))),
+    h('label',{class:'row small',style:'margin-top:10px'}, h('input',{type:'checkbox', checked:p.canto, onchange:e=>{ p.canto = e.target.checked; touch('prof'); }}), 'I speak Cantonese'),
+    h('p',{class:'small',style:'margin-top:10px'},'Work / interests (used in examples and role-plays)'), h('input',{class:'txt', value:p.role, onchange:e=>{ p.role = e.target.value.trim(); touch('prof'); }})));
+  view.append(h('h2',null,'Settings'), h('div',{class:'card'},
+    h('div',{class:'row'}, h('span',{class:'grow'},'New words per day'), h('select',{class:'sel', onchange:e=>{ p.newPerDay = +e.target.value; touch('prof'); }}, [3,5,8,10,15,20,30].map(n => h('option',{value:n, selected:p.newPerDay===n}, n)))),
+    h('div',{class:'row',style:'margin-top:8px'}, h('span',{class:'grow'},'Max reviews per day'), h('select',{class:'sel', onchange:e=>{ p.maxRev = +e.target.value; touch('prof'); }}, [50,100,150,250,400].map(n => h('option',{value:n, selected:p.maxRev===n}, n)))),
+    h('label',{class:'row',style:'margin-top:8px'}, h('input',{type:'checkbox', checked:p.py !== false, onchange:e=>{ p.py = e.target.checked; touch('prof'); document.body.classList.toggle('nopy', !p.py); const b = $('#pyt'); if (b) b.setAttribute('aria-pressed', String(p.py)); }}), 'Small pinyin above Chinese text (tap any word for its meaning)'),
+    h('label',{class:'row',style:'margin-top:8px'}, h('input',{type:'checkbox', checked:p.pop !== false, onchange:e=>{ p.pop = e.target.checked; touch('prof'); }}), 'Monkey pop-ins (tips every few minutes)'),
+    h('button',{class:'btn',style:'margin-top:8px', onclick:startTutorial}, '🐵 Show me around (tutorial)'),
+    h('label',{class:'row',style:'margin-top:8px'}, h('input',{type:'checkbox', checked:p.colour, onchange:e=>{ p.colour = e.target.checked; touch('prof'); }}), 'Colour characters by tone (', h('span',{class:'t1'},'1'),h('span',{class:'t2'},' 2'),h('span',{class:'t3'},' 3'),h('span',{class:'t4'},' 4'),h('span',{class:'t5'},' 5'), ')'),
+    h('div',{class:'row',style:'margin-top:8px'}, h('span',{class:'grow'},'Test the voices'), h('button',{class:'btn soft', onclick:()=>speakCard(DECK[0])}, '🔊 Mongki'), h('button',{class:'btn soft', onclick:()=>speakCard(DECK.find(c => c.t === 'b' && c.L >= 3) || DECK[0])}, '🔊 Jumbongki')),
+    h('p',{class:'small mute'}, 'Mongki reads the everyday words, Jumbongki reads business terms, 成语 and advanced words. Recordings work offline once loaded.')));
+  view.append(h('h2',null,'💾 Backup & restore'), h('div',{class:'card'},
+    h('p',{class:'small mute',style:'margin-top:0'}, 'Your progress is saved in this browser on this device' + (db ? ' and synced to your Claude account.' : '. Without a Claude account it does not sync, and clearing browser data would erase it. Download a backup now and then, and load it on any other device.')),
+    h('div',{class:'row'}, h('button',{class:'btn soft', onclick:exportProgress}, '⬇ Download backup'), h('button',{class:'btn soft', onclick:()=>$('#imp').click()}, '⬆ Load backup'),
+      h('input',{type:'file', id:'imp', accept:'.json,application/json', style:'display:none', onchange:importProgress}))));
+  if (S.learner.text) view.append(h('h2',null,'What the monkeys know about your Chinese'), say('j', h('p',{class:'small'}, S.learner.text)));
+  if (S.mist.items.length) view.append(h('h2',null,'Recent corrections'), h('div',{class:'list'}, S.mist.items.slice(0,12).map(m => h('div',{class:'it'}, h('div',{class:'grow'}, h('s',{class:'zh small mute'}, m.you), ' → ', h('b',{class:'zh'}, m.better), m.why ? h('div',{class:'small mute'}, m.why) : null)))));
+  view.append(h('details',{style:'margin-top:20px'}, h('summary',null,'Start over'), h('p',{class:'small'},'Re-runs the welcome and level check. Your progress stays.'), h('button',{class:'btn soft', onclick:()=>{ S.prof.ob = false; touch('prof'); render(); }}, 'Redo welcome + level check')));
+}
+
+/* ---------- backup / restore ---------- */
+function exportProgress(){
+  const out = {app:'mongki-zh', v:1, at:Date.now(), docs:{}};
+  for (const n of DOCS){ const d = getDoc(n); if (d) out.docs[n] = d; }
+  const a = h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})), download:'mongki-progress-'+dayKey()+'.json'});
+  document.body.append(a); a.click(); a.remove(); S.prof.lastBackup = Date.now(); touch('prof'); toast('Backup downloaded. Keep it somewhere safe.');
+}
+function importProgress(e){
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try {
+    const j = JSON.parse(r.result); if (j.app !== 'mongki-zh' || !j.docs) throw 0;
+    if (!confirm('Replace the progress on this device with the backup?')) return;
+    for (const [n,v] of Object.entries(j.docs)){ if (!DOCS.includes(n)) continue; setDoc(n, v); lsSet(n, v); }
+    rebuildDeck(BASE); toast('Backup restored'); render();
+  } catch { toast('That file isn’t a Mongki backup.'); } };
+  r.readAsText(f);
+}
+
+/* ---------- boot ---------- */
+let BASE = [];
+async function boot(){
+  for (const n of DOCS){ const v = lsGet(n); if (v) setDoc(n, n.startsWith('srs') ? {ts:v.ts||0, c:v.c||{}} : {...getDoc(n), ...v}); }
+  view.replaceChildren(h('div',{class:'center',style:'margin-top:60px'}, h('div',{class:'duo',style:'justify-content:center'}, mk('m',90,'hop'), mk('j',96,'idle')), h('p',{class:'mute'}, '猴子们正在准备… The monkeys are getting ready')));
+  try { BASE = await loadDeck(); } catch { view.replaceChildren(h('p',null,'Couldn’t load the word list. Refresh to try again.')); return; }
+  try { const D = await loadDict(); DICTW = D.w; DICTC = D.c; } catch {}
+  rebuildDeck(BASE); render(); setSync('This device'); initAnnotator(); initPop();
+  loadLevel(Math.min(dl(), 5));
+  const cl = window.claude && window.claude.use ? window.claude : null;
+  if (!cl) { setSync('Saved on this device'); return; }
+  const [d, u, sm, t, dc_] = await Promise.all(['db','user','sample','tts','dictation'].map(n => cl.use(n).catch(()=>null)));
+  sample = sm; tts = t; dict = dc_;
+  if (d && u){
+    try { uid = await u.id(); } catch {}
+    if (uid){
+      db = d; setSync('Syncing…');
+      const timer = setTimeout(()=>setSync('Offline: saved here'), 10000);
+      try { await pull(); clearTimeout(timer); setSync('Synced ✓'); rebuildDeck(BASE); if (tab !== 'session' && sub !== 'chatview') render(); flush(); }
+      catch { clearTimeout(timer); setSync('Offline: saved here'); }
+    } else setSync('Saved on this device');
+  } else setSync('Saved on this device');
+  if (tab === 'use') render();
+}
+async function loadDeck(){ return await (await fetch('deck.json')).json(); }
+async function loadDict(){ return await (await fetch('dict.json')).json(); }
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'hidden') { clearTimeout(saveT); flush(); }
+  else if (db && !session && !chat) { try { await pull(); rebuildDeck(BASE); if (tab === 'today' || tab === 'me') render(); } catch {} }
+});
+boot();
+}
+</script>
+</body>
+</html>
