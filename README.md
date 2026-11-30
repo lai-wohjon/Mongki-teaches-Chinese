@@ -1,16 +1,18 @@
 # Mongki Teaches Chinese 华语
 
-**Try it live: https://claude.ai/artifact/BYpaYpA5wC2LxsWjSAJCoC**
+## ▶ [**Try it live**](https://claude.ai/artifact/BYpaYpA5wC2LxsWjSAJCoC)
+
+Open the link and start learning. On a phone, use your browser menu → "Add to Home screen" for an app icon. Prefer an offline copy? See the [`try-it`](try-it) folder.
 
 A single-file, offline-first Mandarin learning web app taught by two plush monkeys, Mongki (猴宝) and Jumbongki (老猴总). Spaced repetition flashcards, word network pages, graded example sentences, pinyin everywhere, a guided tour, and a bit of monkey chatter.
 
-## Run it
+## For developers: run from source
 
-It's static. Serve the folder with any web server, for example:
+You don't need this to use the app. It's only for running the source files locally. The app loads `deck.json` and `dict.json` with `fetch`, so it needs a web server (opening `index.html` directly from disk won't load the word list). From this folder:
 
     python3 -m http.server 8000
 
-then open http://localhost:8000. Open `index.html` directly from disk works for most features too, but `deck.json` and `dict.json` are loaded with `fetch`, so a server is recommended.
+then open http://localhost:8000.
 
 ## Notes
 
