@@ -51,12 +51,14 @@ PROFILE = {"ob": True, "name": "Test Learner", "goals": ["daily"], "bg": "none",
 def open_app(browser, server):
     """open_app(cloud=None, delay=0) -> page. cloud=None means no Claude at all (plain browser)."""
     pages = []
-    def _open(cloud=None, delay=0):
+    def _open(cloud=None, delay=0, sample=None):
         page = browser.new_page(viewport={"width": 400, "height": 900})
         page.errors = []
         page.on("pageerror", lambda e: page.errors.append(str(e)))
         if cloud is not None:
             page.add_init_script(FAKE_CLOUD % (json.dumps(cloud), delay))
+        if sample is not None:   # fake Claude replies: JS function body taking `input`, returning an object
+            page.add_init_script("window.claude = { use: async n => n === 'sample' ? async input => ({ text: JSON.stringify((input => { %s })(String(input))) }) : null };" % sample)
         page.goto(server)
         pages.append(page)
         return page
@@ -64,6 +66,11 @@ def open_app(browser, server):
     for p in pages:
         assert not p.errors, p.errors
         p.close()
+
+
+def hanzi(locator):
+    """The visible text of an element without the pinyin the annotator inserts above it."""
+    return locator.evaluate("e => { const c = e.cloneNode(true); c.querySelectorAll('rt, rp, .py').forEach(n => n.remove()); return c.textContent; }")
 
 
 def t(page, expr):  # evaluate against the test hook
@@ -191,6 +198,38 @@ def test_flashcard_headword_opens_the_breakdown_sheet(open_app):
     page.locator(".hero .btn.big").click()
     page.locator(".hzlink").first.click()
     page.wait_for_selector("#peek")
+
+
+# ---------- 6b. idiom practice: the learner's own sentence stays visible, with an example ----------
+IDIOM_REPLIES = r"""
+  const w = (input.match(/「(.+?)」/) || [])[1] || '';
+  if (input.includes('tried to use')) return {ok: false, comment: 'Too grand for a wedding.', better: '我和女朋友结了婚。', example: {zh: '两种文化在这座城市' + w + '。', py: 'py', en: 'Two cultures become one here.'}};
+  return {zh: '简单介绍。', origin: 'o', story: '', meaning: 'm', use: 'u', avoid: '', work: '两家公司' + w + '。', work_py: 'p', work_en: 'e', register: 'neutral', j: 'j', m: 'm'};
+"""
+
+
+def test_idiom_feedback_shows_my_sentence_first_then_an_example(open_app):
+    page = open_app(sample=IDIOM_REPLIES)
+    ready(page)
+    page.evaluate("() => window.__t().go('use', 'idiom')")
+    page.wait_for_selector("textarea")
+    idiom = page.evaluate("() => window.__t().S && document.querySelector('.idhz').dataset.w")
+    mine = "我和女朋友结了婚，生了一个可爱的孩子。"
+    page.fill("textarea", mine)
+    page.get_by_role("button", name="Check").click()
+    page.wait_for_selector(".card.mine")
+    page.wait_for_function("document.querySelectorAll('#view .card').length > 0 && document.body.innerText.includes('Example')")
+    assert mine in hanzi(page.locator(".card.mine p.zh")), "learner's own sentence must be shown"
+    assert page.input_value("textarea") == mine, "text box must keep what the learner typed"
+    feedback = page.locator("#view .say", has_text="Too grand")
+    assert feedback.count() == 1
+    assert page.evaluate("() => { const m = document.querySelector('.card.mine'), f = [...document.querySelectorAll('#view .say')].find(e => e.innerText.includes('Too grand')),"
+                         " x = [...document.querySelectorAll('#view .card')].find(e => e.innerText.includes('Example'));"
+                         " const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return after(m, f) && after(f, x); }"), \
+        "order must be: my sentence, then Jumbongki's feedback, then the example"
+    example = page.locator("#view .card", has_text="Example").last
+    assert idiom in hanzi(example.locator("p.zh")), "the example must use the target idiom"
+    assert example.locator("mark.hl").count() == 1
 
 
 # ---------- 7. privacy: nothing personal may ever be committed ----------

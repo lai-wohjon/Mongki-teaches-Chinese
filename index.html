@@ -241,6 +241,7 @@ function h(tag, props, ...kids){
     else if (k === 'html') el.innerHTML = v;
     else if (k === 'style') el.setAttribute('style', v);
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value' && tag === 'textarea') el.value = v;   /* an attribute would be ignored: text vanished on every redraw */
     else if (k in el && typeof v !== 'string') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
@@ -1870,14 +1871,23 @@ function vIdiom(){
       say('m', r.m ? h('p',null, r.m) : null, h('p',null,'Your turn! Write a sentence using it, about your own life or work.')),
       h('textarea',{class:'txt zh', value:idm.mine, oninput:e=>idm.mine = e.target.value, placeholder:`用「${c.h}」造句…`}),
       h('button',{class:'btn tie', style:'margin-top:8px', onclick:check}, 'Check'));
-    if (idm.fb) view.append(say('j', h('p',null, idm.fb.ok ? '✓ ' : '✏️ ', idm.fb.comment), idm.fb.better ? h('p',{class:'zh'}, idm.fb.better) : null));
+    if (idm.fb){
+      const f = idm.fb, wait = f.comment === '…', verdict = f.ok === true ? '✓ natural' : f.ok === false ? '✏️ needs work' : '';
+      const sayCard = (label, zh, py, en) => h('div',{class:'card'}, h('div',{class:'row'}, h('span',{class:'lv'}, label), h('span',{class:'grow'}), icon('spk','Play', ()=>speakText(zh))),
+        h('p',{class:'zh',style:'font-size:18px;margin:6px 0'}, ...hlSplit(zh, c.h)), py ? h('p',{class:'small mute',style:'margin:0'}, py) : null, en ? h('p',{class:'small',style:'margin:4px 0 0'}, en) : null);
+      view.append(h('div',{class:'card mine'}, h('div',{class:'row'}, h('span',{class:'lv'}, 'Your 造句'), h('span',{class:'grow'}), h('b',{class:'small'}, verdict)),
+          h('p',{class:'zh',style:'font-size:18px;margin:6px 0 0;white-space:pre-wrap'}, ...hlSplit(idm.sent, c.h))),
+        say('j', h('p',null, wait ? 'Reading your sentence…' : f.comment)),
+        !wait && f.better ? sayCard('Fixed version', f.better) : null,
+        !wait && f.example && f.example.zh ? sayCard('Example 造句 with 「'+c.h+'」', f.example.zh, f.example.py, f.example.en) : null);
+    }
   }
   async function check(){
-    if (!idm.mine.trim()) return; idm.fb = {comment:'…'}; render();
+    if (!idm.mine.trim()) return; idm.sent = idm.mine.trim(); idm.fb = {comment:'…'}; render();
     try {
-      idm.fb = await ask(sysPrompt('j', `The learner used the 成语 「${c.h}」 (${c.e}) in: "${idm.mine}". Is it used correctly and naturally (meaning, collocation, register)? Reply {"ok":true/false,"comment":"short","better":"improved sentence or empty"}`), 'fast');
+      idm.fb = await ask(sysPrompt('j', `The learner (level ${dl()} of 5) tried to use the 成语 「${c.h}」 (${c.e}) in: "${idm.sent}". Judge meaning, collocation and register. Reply in plain ENGLISH (Chinese only for quoted words). Reply {"ok":true/false,"comment":"max 30 words: what works, or what is off","better":"their sentence fixed, keeping their meaning (keep the 成语 only if it fits; otherwise the natural wording), or empty string if already good","example":{"zh":"ONE natural Chinese sentence (max 25 characters) using 「${c.h}」 exactly as written and correctly, on a topic close to what they wanted to say","py":"pinyin","en":"English"}}`), 'fast');
       if (!seen(c)) { putSt(c.k+'r', initSt(idm.fb.ok ? 3 : 2)); logDay('n'); }
-      if (!idm.fb.ok && idm.fb.better) addMistakes([{you:idm.mine, better:idm.fb.better, why:idm.fb.comment}], 'idiom');
+      if (!idm.fb.ok && idm.fb.better) addMistakes([{you:idm.sent, better:idm.fb.better, why:idm.fb.comment}], 'idiom');
       doneTask();
       if (idm.fb.ok) confetti('📜✨');
     } catch(e){ idm.fb = {comment:claudeErr(e)}; }
