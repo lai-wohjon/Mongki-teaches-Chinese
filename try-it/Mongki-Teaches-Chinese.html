@@ -114,6 +114,12 @@ mark.hl{background:color-mix(in srgb,var(--banana) 55%,transparent);color:inheri
 .rlab.on{color:var(--ink)}.rlab.on b{color:var(--ink)}
 .rout{text-align:center;font-size:13px;font-weight:700;margin-top:6px}
 .rhelp p{margin:6px 0}
+/* streak freezes + monkey break */
+.frzrow{margin-top:10px;gap:8px;align-items:center}.frzicons{font-size:16px;letter-spacing:1px}.frzicons .off{opacity:.2;filter:grayscale(1)}
+.frzrow .btn{padding:6px 10px;font-size:13px}.frzrow .btn[disabled]{opacity:.45}
+.linkbtn{border:0;background:none;padding:8px 0 0;margin:0;color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.adov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:90;padding:16px}
+.adbox{background:var(--bg);border-radius:20px;padding:18px;max-width:460px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 /* dial */
 .dial{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:14px}
 .dial button{border:0;background:none;border-radius:10px;padding:8px 2px;cursor:pointer;font-size:12px;line-height:1.2;color:var(--mute)}
@@ -472,16 +478,37 @@ const fmtIvl = ms => { const d = ms/DAY; return d < 1/24 ? Math.max(1,Math.round
 /* ---------- day log, streak, accuracy ---------- */
 function logDay(field, n=1){ const k = dayKey(); const d = S.prof.days[k] || (S.prof.days[k] = {r:0,n:0,u:0,p:0}); d[field] = (d[field]||0) + n; touch('prof'); gameDay(field, n); }
 const active = k => { const d = S.prof.days[k]; return d && ((d.r||0) + (d.n||0) + (d.u||0)) > 0; };
+/* streak freezes: an inventory (starts at 2, buy more with bananas). A missed day is covered automatically
+   if you have enough freezes for the whole gap. Days before this feature existed keep the old free weekly freeze. */
+const FRZ_COST = 10, FRZ_MAX = 5;
+function frzInit(){ const P = S.prof; if (P.frz == null){ P.frz = 2; P.frzUsed = {}; P.frzStart = dayKey(); touch('prof'); } return P; }
 function streakInfo(){
-  let s = 0, lastFreeze = -99, i = 0, t = Date.now(), froze = 0;
+  const P = frzInit(), t = Date.now(), cov = k => active(k) || !!P.frzUsed[k];
+  let s = 0, lastFreeze = -99, i = 0, froze = 0;
   if (!active(dayKey(t))) i = 1;
   for (; i < 800; i++){
     const k = dayKey(t - i*DAY);
     if (active(k)) { s++; continue; }
+    if (P.frzUsed[k]) { froze++; continue; }
+    if (k >= P.frzStart){
+      let g = 0; while (g <= P.frz && !cov(dayKey(t - (i+g)*DAY))) g++;
+      if (g >= 1 && g <= P.frz && cov(dayKey(t - (i+g)*DAY))){
+        for (let j = 0; j < g; j++) P.frzUsed[dayKey(t - (i+j)*DAY)] = 1;
+        P.frz -= g; P.frzNote = g; touch('prof'); i--; continue;
+      }
+      break;
+    }
     if (i - lastFreeze >= 7 && active(dayKey(t-(i+1)*DAY))) { lastFreeze = i; froze++; continue; }
     break;
   }
-  return {s, froze};
+  return {s, froze, left: P.frz};
+}
+function buyFreeze(){
+  const P = frzInit();
+  if (P.frz >= FRZ_MAX) return toast(`You can hold at most ${FRZ_MAX} freezes.`);
+  if (P.bananas < FRZ_COST) return toast(`A freeze costs ${FRZ_COST} 🍌. You have ${P.bananas}.`);
+  P.bananas -= FRZ_COST; P.frz++; touch('prof'); confetti('🧊❄️🍌');
+  toast('Jumbongki: Insurance purchased. Prudent.'); render();
 }
 function noteAcc(ok, card){ gameAnswer(ok, card); S.prof.acc = [...(S.prof.acc || []), ok ? 1 : 0].slice(-60); }
 const accRate = () => { const a = S.prof.acc; return a.length < 25 ? null : a.reduce((x,y)=>x+y,0)/a.length; };
@@ -817,9 +844,14 @@ function vToday(){
   const sug = suggestPractice();
   view.append(h('h2',null,'Then use it'), h('div',{class:'tiles'}, sug.map(tileEl)));
   // week strip
-  const days = []; for (let i=6;i>=0;i--){ const k = dayKey(Date.now()-i*DAY), x = S.prof.days[k]; days.push(h('div',{style:'text-align:center;flex:1'}, h('div',{style:`font-size:20px;opacity:${active(k)?1:.25}`}, '🍌'), h('div',{class:'small mute'}, ['日','一','二','三','四','五','六'][new Date(Date.now()-i*DAY-4*36e5).getDay()]))); }
+  const days = []; for (let i=6;i>=0;i--){ const k = dayKey(Date.now()-i*DAY), x = S.prof.days[k]; days.push(h('div',{style:'text-align:center;flex:1'}, h('div',{style:`font-size:20px;opacity:${active(k)||S.prof.frzUsed?.[k]?1:.25}`, title: S.prof.frzUsed?.[k] ? 'Covered by a streak freeze' : ''}, S.prof.frzUsed?.[k] && !active(k) ? '🧊' : '🍌'), h('div',{class:'small mute'}, ['日','一','二','三','四','五','六'][new Date(Date.now()-i*DAY-4*36e5).getDay()]))); }
   view.append(h('div',{class:'card'}, h('div',{class:'row'}, h('b',null,`🔥 ${st.s}-day streak`), h('span',{class:'grow'}), h('span',{class:'small mute'}, `🍌 ${S.prof.bananas} bananas`)), h('div',{class:'row',style:'margin-top:8px'}, ...days),
-    h('p',{class:'small mute',style:'margin:6px 0 0'}, 'Miss a day? A free streak freeze covers one missed day each week.')));
+    h('div',{class:'row frzrow'},
+      h('span',{class:'frzicons', title:'Streak freezes'}, ...Array.from({length:FRZ_MAX}, (_,i) => h('span',{class: i < st.left ? '' : 'off'}, '🧊'))),
+      h('span',{class:'small'}, h('b',null, `${st.left} streak freeze${st.left===1?'':'s'}`)), h('span',{class:'grow'}),
+      h('button',{class:'btn soft noann', disabled: st.left >= FRZ_MAX || S.prof.bananas < FRZ_COST, onclick:buyFreeze}, `+1 🧊 for ${FRZ_COST} 🍌`)),
+    h('p',{class:'small mute',style:'margin:6px 0 0'}, `Miss a day? A freeze is used up automatically to save your streak (🧊 on the strip). You hold up to ${FRZ_MAX}.`)));
+  if (S.prof.frzNote){ const n = S.prof.frzNote; S.prof.frzNote = 0; touch('prof'); setTimeout(()=>banner('🧊', `${n} streak freeze${n>1?'s':''} used`, 'Your streak is safe. 猴宝：差一点点！', 'm'), 400); }
   const b = banterNow();
   view.append(h('div',{class:'row'}, h('h2',{style:'margin:0'},'猴子闲聊 Monkey chatter'), h('span',{class:'grow'}), h('button',{class:'btn ghost noann',style:'padding:4px 10px;font-size:13px', onclick:()=>{ banterShift++; render(); }}, '↻ Another'), h('button',{class:'btn noann',style:'padding:6px 12px;font-size:14px;font-weight:800', onclick:startTutorial}, '🐵 Show me around')), say('m', h('p',{class:'zh',style:'margin:0'}, b[0]), h('p',{class:'small mute',style:'margin:0'}, b[1])), say('j', h('p',{class:'zh',style:'margin:0'}, b[2]), h('p',{class:'small mute',style:'margin:0'}, b[3])));
 }
@@ -855,7 +887,35 @@ function bananaCard(){
       h('button',{class:'btn soft noann', disabled:b<=0, onclick:()=>feed('j')}, '🍌 Feed Jumbongki')),
     h('div',{class:'row',style:'margin-top:10px'}, h('span',{class:'small'}, h('b',null, BOND[i][1])), h('span',{class:'grow'}), h('span',{class:'small mute'}, nx ? `${nx[0]-f} more 🍌 to ${nx[1].split(' ')[0]} ${nx[1].split(' ')[1]||''}` : 'Max bond! 🎉')),
     h('div',{class:'bar'}, h('i',{style:`width:${pct}%`})),
-    h('p',{class:'small mute',style:'margin:8px 0 0'}, 'Earn 🍌 by finishing sessions, practice tasks, daily quests and badges. Feed the monkeys to deepen your bond.'));
+    h('p',{class:'small mute',style:'margin:8px 0 0'}, 'Earn 🍌 by finishing sessions, practice tasks, daily quests and badges. Feed the monkeys to deepen your bond.'),
+    adLeft() > 0 ? h('button',{class:'linkbtn noann', onclick:monkeyBreak}, `📺 Optional: watch a 5-second monkey break for +1–2 🍌 (${adLeft()} left today)`) : h('p',{class:'small mute',style:'margin:6px 0 0'}, '📺 Monkey breaks are done for today.'));
+}
+const AD_MAX = 5;
+const adLeft = () => { const a = S.prof.ad || {}; return a.k === dayKey() ? Math.max(0, AD_MAX - a.n) : AD_MAX; };
+/* strictly optional: only ever opened by the learner tapping the button, can be cancelled at any moment */
+function monkeyBreak(){
+  if (adLeft() <= 0) return;
+  const b = pick(BANTER), secs = 5;
+  let left = secs, done = false, tm;
+  const bar = h('i',{style:'width:0%'}), lab = h('span',{class:'small mute'}, `${left}s`);
+  const close = h('button',{class:'btn soft noann', onclick:()=>end(false)}, 'Cancel (no bananas)');
+  const box = h('div',{class:'adbox'},
+    h('div',{class:'row'}, h('b',null,'🍌 Monkey break'), h('span',{class:'grow'}), lab),
+    h('p',{class:'small mute',style:'margin:2px 0 10px'}, 'Placeholder for a short sponsored clip. Enjoy the chatter!'),
+    say('m', h('p',{class:'zh',style:'margin:0'}, b[0]), h('p',{class:'small mute',style:'margin:0'}, b[1])),
+    say('j', h('p',{class:'zh',style:'margin:0'}, b[2]), h('p',{class:'small mute',style:'margin:0'}, b[3])),
+    h('div',{class:'bar',style:'margin:12px 0'}, bar), h('div',{class:'row'}, close));
+  const ov = h('div',{class:'adov', onclick:e => { if (e.target === ov) end(done); }}, box);
+  document.body.append(ov);
+  requestAnimationFrame(() => { bar.style.transition = `width ${secs}s linear`; bar.style.width = '100%'; });
+  tm = setInterval(() => { left--; lab.textContent = left > 0 ? `${left}s` : 'Done!';
+    if (left <= 0){ clearInterval(tm); done = true; close.replaceWith(h('button',{class:'btn ban big noann', onclick:()=>end(true)}, 'Collect 🍌 & close')); } }, 1000);
+  function end(reward){
+    clearInterval(tm); ov.remove();
+    if (!reward) return;
+    const n = 1 + (Math.random() < 0.5 ? 1 : 0), a = S.prof.ad && S.prof.ad.k === dayKey() ? S.prof.ad : {k:dayKey(), n:0};
+    a.n++; S.prof.ad = a; S.prof.bananas += n; touch('prof'); confetti('🍌'); toast(`+${n} 🍌 Thanks for watching!`); render();
+  }
 }
 function feed(who='m'){
   const el = document.querySelector('.hero .duo .mk'), name = who==='j' ? 'Jumbongki' : 'Mongki';
