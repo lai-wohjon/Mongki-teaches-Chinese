@@ -97,6 +97,21 @@ mark.hl{background:color-mix(in srgb,var(--banana) 55%,transparent);color:inheri
 .grades button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 4px;cursor:pointer;font-weight:700;font-size:14px}
 .grades button small{display:block;font-weight:500;color:var(--mute);font-size:11px}
 .grades button.sug{outline:2.5px solid var(--banana)}
+/* difficulty range slider */
+.rng{background:var(--soft);padding:14px 12px 10px;border-radius:14px}
+.rtrack{position:relative;height:28px;margin:0 6%}
+.rbase,.rfill{position:absolute;top:12px;height:6px;border-radius:3px}.rbase{left:0;right:0;background:rgba(0,0,0,.1)}.rfill{background:var(--banana)}
+.rtrack input{position:absolute;left:-3%;width:106%;top:0;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.rtrack input::-webkit-slider-runnable-track{background:none;height:28px}
+.rtrack input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:1px;border-radius:50%;background:var(--card);border:3px solid var(--banana);box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:grab}
+.rtrack input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--banana);cursor:grab}
+.rtrack input::-moz-range-track{background:none}
+.rlabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px}
+.rlab{border:0;background:none;border-radius:10px;padding:6px 1px;cursor:pointer;font-size:11px;line-height:1.2;color:var(--mute)}
+.rlab b{display:block;font-family:var(--zh);font-size:15px;color:var(--mute)}
+.rlab.on{color:var(--ink)}.rlab.on b{color:var(--ink)}
+.rout{text-align:center;font-size:13px;font-weight:700;margin-top:6px}
+.rhelp p{margin:6px 0}
 /* dial */
 .dial{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:14px}
 .dial button{border:0;background:none;border-radius:10px;padding:8px 2px;cursor:pointer;font-size:12px;line-height:1.2;color:var(--mute)}
@@ -454,29 +469,40 @@ function noteAcc(ok, card){ gameAnswer(ok, card); S.prof.acc = [...(S.prof.acc |
 const accRate = () => { const a = S.prof.acc; return a.length < 25 ? null : a.reduce((x,y)=>x+y,0)/a.length; };
 
 /* ---------- planning ---------- */
-const dl = () => S.prof.dl;
+/* difficulty is a range [lo, hi]: new cards come from inside it; dl() is the middle, used for chat/prompt pitch */
+const rng = () => { const p = S.prof, a = p.lo || p.dl || 1, b = p.hi || p.dl || a; return [Math.min(a,b), Math.max(a,b)]; };
+const dl = () => { const [a,b] = rng(); return Math.round((a+b)/2); };
+const lvOf = c => c.E || c.L;   /* effective level: very common words listed high in HSK (之, 以, 第一) count as easy */
+const inRng = c => { const [a,b] = rng(), l = lvOf(c); return l >= a && l <= b; };
+function setRange(a, b){ a = Math.max(1, Math.min(5, a)); b = Math.max(1, Math.min(5, b)); if (a > b) [a,b] = [b,a]; S.prof.lo = a; S.prof.hi = b; S.prof.dl = dl(); touch('prof'); }
+const rngLabel = () => { const [a,b] = rng(); return a === b ? `${LV[a].zh} ${LV[a].en}` : `${LV[a].zh} ${LV[a].en} → ${LV[b].zh} ${LV[b].en}`; };
 const wants = g => S.prof.goals.includes(g);
 function lvlCount(L){ let n = 0, s = 0; for (const c of DECK) if (c.L === L && !c.src){ n++; if (seen(c) || S.cust.kn[c.k]) s++; } return {n, s}; }
 const longCustom = c => !!c.src && [...c.h].filter(isCJK).length > 10;
 function freshPool(n){
-  const D = dl(), taken = new Set(), groups = [];
+  const [lo, hi] = rng(), D = dl(), taken = new Set();
   const unseen = c => !longCustom(c) && !S.cust.sus[c.k] && !S.cust.kn[c.k] && !seen(c) && !taken.has(c.k);
   const grab = (pred, k) => { const g = []; for (const c of DECK){ if (g.length >= k) break; if (unseen(c) && pred(c)) { g.push(c); taken.add(c.k); } } return g; };
   const mine = grab(c => c.src === 'mistake' || c.src === 'mine', Math.ceil(n/3));
-  const biz = wants('biz') ? grab(c => c.t === 'b' && c.L <= D, Math.round(n*0.4)) : D >= 3 ? grab(c => c.t === 'b' && c.L <= D, Math.round(n*0.1)) : [];
-  const idi = wants('idiom') && D >= 3 ? grab(c => c.t === 'c' && c.L <= D, Math.round(n*(D >= 4 ? 0.35 : 0.25))) : D >= 4 ? grab(c => c.t === 'c' && c.L <= D, Math.round(n*0.15)) : [];
+  const biz = grab(c => c.t === 'b' && inRng(c), Math.round(n*(wants('biz') ? 0.4 : D >= 3 ? 0.1 : 0)));
+  const idi = grab(c => c.t === 'c' && inRng(c), Math.round(n*(wants('idiom') && hi >= 3 ? (D >= 4 ? 0.35 : 0.25) : D >= 4 ? 0.15 : 0)));
   const rest = Math.max(0, n - mine.length - biz.length - idi.length);
+  // spread new words evenly across every level in the range, hardest first
+  const lv = []; for (let L = hi; L >= lo; L--) lv.push(L);
+  const per = lv.map(L => grab(c => lvOf(c) === L && c.t === 'w' && !c.src, rest));
   let words = [];
-  for (let L = D; L <= 5 && words.length < rest; L++) words = words.concat(grab(c => c.L === L && c.t !== 'c' && !c.src, rest - words.length));
-  // interleave sources, everyday words first, so a session never starts with a block of jargon
+  for (let i = 0; words.length < rest && per.some(p => i < p.length); i++) for (const p of per) if (i < p.length && words.length < rest) words.push(p[i]);
+  for (const p of per) for (const c of p) if (!words.includes(c)) taken.delete(c.k);
   const out = [], srcs = [words, biz, mine, idi];
   for (let i = 0; out.length < n && srcs.some(s => i < s.length); i++) for (const s of srcs) if (i < s.length && out.length < n) out.push(s[i]);
-  for (let L = D; L <= 5 && out.length < n; L++) out.push(...grab(c => c.L === L && !c.src, n - out.length));
+  // range used up: step outward (harder first, then easier)
+  for (let L = hi+1; L <= 5 && out.length < n; L++) out.push(...grab(c => lvOf(c) === L && !c.src, n - out.length));
+  for (let L = lo-1; L >= 1 && out.length < n; L--) out.push(...grab(c => lvOf(c) === L && !c.src, n - out.length));
   return out;
 }
 function quickChecks(n=3){
   if (S.prof.placed < 1) return [];
-  const pool = DECK.filter(c => c.L <= S.prof.placed && !c.src && !seen(c) && !S.cust.kn[c.k] && !S.cust.sus[c.k] && c.t !== 'c');
+  const pool = DECK.filter(c => lvOf(c) <= S.prof.placed && lvOf(c) >= rng()[0] && !c.src && !seen(c) && !S.cust.kn[c.k] && !S.cust.sus[c.k] && c.t !== 'c');
   return shuffle(pool.slice(0, 900)).slice(0, n);
 }
 function planToday(){
@@ -711,9 +737,9 @@ function finishOnboard(wrap){
   wrap.append(h('div',{class:'duo',style:'justify-content:center'}, mk('m',96,'hop'), mk('j',104,'wiggle')),
     say('j', h('p',null, passed ? `Assessment complete. You cleared ${LV[passed].en}. I recommend starting at ${LV[rec].zh} ${LV[rec].en}.` : `Assessment complete. We start at 很简单 Very easy. Strong foundations, strong business.`)),
     say('m', h('p',null, passed ? `Words below that level aren’t thrown away: I’ll slip in 3 quick checks a day to find any gaps.` : `Yay, we start together from 你好! 一起加油！`)),
-    h('p',{class:'small mute'},'You can change the difficulty any time with the dial on the Today screen.'),
+    h('p',{class:'small mute'},'You can change the difficulty range any time with the slider on the Today screen.'),
     h('button',{class:'btn big wide', onclick:()=>{
-      Object.assign(S.prof, {name:d.name.trim(), goals:d.goals, bg:d.bg, role:d.role.trim(), canto:d.canto, newPerDay:d.time, dl:rec, placed:passed, ob:true, colour: rec <= 3});
+      Object.assign(S.prof, {name:d.name.trim(), goals:d.goals, bg:d.bg, role:d.role.trim(), canto:d.canto, newPerDay:d.time, dl:rec, lo:rec, hi:rec, placed:passed, ob:true, colour: rec <= 3});
       touch('prof'); ob = null; confetti(); go('today');
     }}, '开始！Let’s start'));
 }
@@ -721,7 +747,25 @@ function finishOnboard(wrap){
 /* ---------- Today ---------- */
 function greet(){ const hr = new Date().getHours(); return hr < 11 ? '早上好' : hr < 14 ? '中午好' : hr < 18 ? '下午好' : '晚上好'; }
 function dialEl(onchange){
-  return h('div',{class:'dial', role:'group', 'aria-label':'Difficulty'}, [1,2,3,4,5].map(L => h('button',{'aria-pressed':String(dl()===L), title:LV[L].note, onclick:()=>{ S.prof.dl = L; touch('prof'); onchange ? onchange() : render(); }}, h('b',null,LV[L].zh), LV[L].en)));
+  const [a, b] = rng(), wrap = h('div',{class:'rng noann'});
+  const fill = h('div',{class:'rfill'}), out = h('div',{class:'rout'});
+  const ins = [a, b].map((v, k) => h('input',{type:'range', min:1, max:5, step:1, value:v, 'aria-label': k ? 'Hardest level' : 'Easiest level'}));
+  const paint = () => { const x = +ins[0].value, y = +ins[1].value, lo = Math.min(x,y), hi = Math.max(x,y);
+    fill.style.left = (lo-1)*25+'%'; fill.style.width = (hi-lo)*25+'%';
+    labs.forEach((l,i) => l.classList.toggle('on', i+1 >= lo && i+1 <= hi));
+    const HSK = ['','HSK 1–2','HSK 3–4','HSK 5–6','HSK 7–9 core','HSK 7–9 advanced']; out.textContent = lo === hi ? `Only ${LV[lo].en} · ${HSK[lo]}` : `${LV[lo].en} to ${LV[hi].en} · ${HSK[lo]} → ${HSK[hi]}`; };
+  const save = () => { setRange(+ins[0].value, +ins[1].value); onchange ? onchange() : render(); };
+  ins.forEach(i => { i.addEventListener('input', paint); i.addEventListener('change', save); });
+  const labs = [1,2,3,4,5].map(L => h('button',{class:'rlab', title:LV[L].note, onclick:()=>{ const [x,y] = rng(); /* tap: move nearest end */ if (Math.abs(L-x) <= Math.abs(L-y) && !(L > y)) setRange(L, y); else setRange(x, L); onchange ? onchange() : render(); }}, h('b',null, LV[L].zh), LV[L].en));
+  wrap.append(h('div',{class:'rtrack'}, h('div',{class:'rbase'}), fill, ...ins), h('div',{class:'rlabs'}, ...labs), out);
+  paint();
+  return wrap;
+}
+function diffHelp(){
+  return h('div',{class:'small mute rhelp'},
+    h('p',null,'🎚️ Drag the two ends (or tap a level) to choose the range of ', h('b',null,'new'), ' flashcards. Pick one level, or a spread like Hard → Expert.'),
+    h('p',null,'🔁 Words you’ve already started still come back for review, whatever their level. When a new card is too easy, tap ✓ “I know this” and it never comes back.'),
+    h('p',null,'🧮 Very common words that HSK lists as advanced (like 之, 以, 第一) are counted as easier, so Hard really means hard.'));
 }
 function vToday(){
   const p = planToday(), d = S.prof.days[dayKey()] || {}, st = streakInfo();
@@ -741,10 +785,10 @@ function vToday(){
   view.append(bananaCard());
   view.append(questCard());
   view.append(say(lead, h('p',null, total ? (lead === 'j' ? `Agenda: ${p.revs.length} reviews, then ${p.fresh.length} new items. Then one practice task. Efficient.` : `Reviews first, then ${p.fresh.length} new words, then we use them!`) : (lead === 'j' ? 'Cards complete. Now apply them: a role-play or a 成语 will do.' : 'All cards done! Come play in 练习 Practice 🍌'))));
-  view.append(h('h2',null,'Difficulty'), dialEl(), h('p',{class:'small mute'}, LV[dl()].note));
+  view.append(h('h2',null,'Difficulty range 难度'), dialEl(), diffHelp());
   if (acc != null && Date.now() - (S.prof.lastSug||0) > 3*DAY){
-    if (acc > 0.94 && dl() < 5) view.append(say('j', h('p',null, `Your last ${S.prof.acc.length} answers: ${Math.round(acc*100)}% correct. Too comfortable. Try ${LV[dl()+1].zh} ${LV[dl()+1].en}?`), h('div',{class:'row'}, h('button',{class:'btn tie', onclick:()=>{ S.prof.dl++; S.prof.lastSug = Date.now(); touch('prof'); confetti('📈✨'); render(); }}, 'Promote me'), h('button',{class:'btn soft', onclick:()=>{ S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'Not yet'))));
-    else if (acc < 0.7 && dl() > 1) view.append(say('m', h('p',null, `Only ${Math.round(acc*100)}% right lately. Learning works best around 85%. Want to step down to ${LV[dl()-1].zh}?`), h('div',{class:'row'}, h('button',{class:'btn', onclick:()=>{ S.prof.dl--; S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'Yes, ease up'), h('button',{class:'btn soft', onclick:()=>{ S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'I like the challenge'))));
+    if (acc > 0.94 && rng()[1] < 5) view.append(say('j', h('p',null, `Your last ${S.prof.acc.length} answers: ${Math.round(acc*100)}% correct. Too comfortable. Shift your range up to ${LV[rng()[1]+1].zh} ${LV[rng()[1]+1].en}?`), h('div',{class:'row'}, h('button',{class:'btn tie', onclick:()=>{ setRange(rng()[0]+1, rng()[1]+1); S.prof.lastSug = Date.now(); touch('prof'); confetti('📈✨'); render(); }}, 'Promote me'), h('button',{class:'btn soft', onclick:()=>{ S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'Not yet'))));
+    else if (acc < 0.7 && rng()[0] > 1) view.append(say('m', h('p',null, `Only ${Math.round(acc*100)}% right lately. Learning works best around 85%. Want to shift your range down to ${LV[rng()[0]-1].zh}?`), h('div',{class:'row'}, h('button',{class:'btn', onclick:()=>{ setRange(rng()[0]-1, rng()[1]-1); S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'Yes, ease up'), h('button',{class:'btn soft', onclick:()=>{ S.prof.lastSug = Date.now(); touch('prof'); render(); }}, 'I like the challenge'))));
   }
   // today's practice suggestion, matched to goals and teacher
   const sug = suggestPractice();
@@ -846,7 +890,7 @@ function vSession(){
   view.append(coachFor(c, who, it, s));
   const box = h('div',{class:'flash'}); view.append(box);
   const corner = h('div',{class:'corner'}, icon('spk','Play (S)', ()=>speakCard(c)), icon('slow','Play slowly', ()=>speakCard(c, true)), icon('edit','Edit or suspend', ()=>editCard(c.k)));
-  const tag = h('span',{class:'lv'}, `${TYPE[c.t]} · ${LV[c.L].zh}${c.b ? ' · '+c.b : ''}`);
+  const tag = h('span',{class:'lv'}, `${TYPE[c.t]} · ${LV[lvOf(c)].zh}${c.b ? ' · '+c.b : ''}`);
   if (it.intro) return introCard(box, c, corner, tag, who);
   const prod = it.dir === 'p';
   const kind = it.qc ? 'QUICK CHECK · gap finder' : it.learn ? 'FIRST RECALL' : it.fresh ? 'NOW SAY IT' : 'REVIEW';
@@ -961,9 +1005,10 @@ function introCard(box, c, corner, tag, who){
   inp.oninput = () => { const r = checkZh(inp.value, c, Math.min(D,2)); const ok = r.v === 'ok'; go_.disabled = !ok; go_.style.opacity = ok ? 1 : .45; if (ok && !inp.dataset.cheered){ inp.dataset.cheered = 1; react(who, 'ok'); } };
   inp.onkeydown = e => { if (e.key === 'Enter' && !go_.disabled) done(); };
   box.append(h('div',{class:'kind annok',style:'margin-top:6px'}, 'YOUR TURN · say it in your head, then type it'), inp,
-    h('div',{class:'row',style:'margin-top:auto'}, go_, h('button',{class:'btn soft', onclick:done}, 'Skip')));
+    h('div',{class:'row',style:'margin-top:auto'}, go_, h('button',{class:'btn soft', onclick:done}, 'Skip'), h('span',{class:'grow'}), h('button',{class:'btn ghost noann', title:'Too easy: never show this word again', onclick:known}, '✓ I know this')));
   setTimeout(()=>speakCard(c), 200);
   function done(){ s.learned.push(c.k); logDay('n'); s.i++; render(); }
+  function known(){ S.cust.kn[c.k] = 1; touch('cust'); s.q = s.q.filter((x, i) => i <= s.i || x.k !== c.k); s.i++; toast(who === 'j' ? 'Jumbongki: Noted. Skipping the basics.' : 'Mongki: 哇，你已经会了！Skipped 🍌'); render(); }
 }
 function undo(){
   const s = session, x = s.hist.pop(); if (!x) return;
@@ -1721,9 +1766,9 @@ let idm = null;
 function idHz(c){ const el = hzEl(c, S.prof.colour); el.classList.add('zw','idhz'); el.dataset.w = c.h; el.lang = 'zh'; return el; }
 function vIdiom(){
   if (!idm){
-    const D = dl(), maxL = Math.max(3, D);
+    const [rl, rh] = rng(), maxL = Math.max(3, rh), minL = Math.min(Math.max(3, rl), maxL);
     const learning = DECK.filter(c => c.t === 'c' && seen(c) && (stOf(c.k+'r')[0] < 10));
-    const fresh = DECK.filter(c => c.t === 'c' && !seen(c) && c.L <= maxL);
+    const fresh = DECK.filter(c => c.t === 'c' && !seen(c) && c.L <= maxL && c.L >= minL);
     idm = {c: pick(learning.length && Math.random() < 0.4 ? learning : (fresh.length ? fresh.slice(0, 40) : DECK.filter(c => c.t === 'c').slice(0,40))), r:null, busy:true, mine:'', fb:null};
     (async () => { try { idm.r = await ask(sysPrompt('j', `Teach the 成语 「${idm.c.h}」 (${idm.c.n}; ${idm.c.e}${idm.c.c ? '; 释义：'+idm.c.c : ''}). Be brief. Reply in English except for the Chinese fields. Reply {"zh":"2 short, simple Chinese sentences (max 45 characters total) giving its meaning and where it comes from, written for a learner at level ${dl()} of 5","origin":"ONE short sentence, max 20 words: who/where it comes from","story":"ONLY if the origin story or connection is truly interesting or surprising: 2–3 vivid English sentences, max 55 words; otherwise empty string","meaning":"max 12 words, plain English","use":"max 15 words: when a professional would say it","avoid":"max 15 words: a common misuse, or empty string","work":"ONE natural Chinese sentence (max 25 characters) that contains 「${idm.c.h}」 exactly as written","work_py":"pinyin","work_en":"English","register":"formal/neutral/casual","j":"ONE in-character line from Jumbongki, max 20 words, dry corporate humour about this idiom (English, may include a 2-4 character Chinese phrase)","m":"ONE in-character line from Mongki, max 20 words, cheerful memory hook or vivid picture to remember it, with an emoji"}`)); } catch(e){ idm.err = claudeErr(e); } idm.busy = false; render(); })();
   }
@@ -1949,7 +1994,7 @@ function vMe(){
   view.append(achSection());
   view.append(h('h2',null,'📇 名片 collection'), h('div',{class:'card'}, h('p',{class:'small mute',style:'margin-top:0'}, 'Jumbongki hands you his business card for each completed role-play.'),
     h('div',{class:'chips'}, SCEN.map(s => h('span',{class:'pill cardpill', style: p.cards[s.id] ? '' : 'opacity:.35'}, (p.cards[s.id] ? '📇 ' : '▫️ ') + s.zh)))));
-  view.append(h('h2',null,'Difficulty'), dialEl(), h('p',{class:'small mute'}, LV[p.dl].note));
+  view.append(h('h2',null,'Difficulty range 难度'), dialEl(), diffHelp());
   view.append(h('h2',null,'About you'), h('div',{class:'card'},
     h('label',{class:'small'},'Name'), h('input',{class:'txt', value:p.name, onchange:e=>{ p.name = e.target.value.trim(); touch('prof'); }}),
     h('p',{class:'small',style:'margin-top:10px'},'Goals'), h('div',{class:'chips'}, Object.entries(GOALS).map(([k,v]) => h('button',{class:'chip','aria-pressed':String(p.goals.includes(k)), onclick:()=>{ const i = p.goals.indexOf(k); i < 0 ? p.goals.push(k) : p.goals.length > 1 && p.goals.splice(i,1); touch('prof'); render(); }}, v))),
