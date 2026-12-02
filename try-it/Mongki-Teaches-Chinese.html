@@ -162,6 +162,8 @@ rt{font-size:.5em;font-weight:500;color:var(--mute);letter-spacing:0;line-height
 rt.t1{color:var(--t1)}rt.t2{color:var(--t2)}rt.t3{color:var(--t3)}rt.t4{color:var(--t4)}
 ruby{ruby-align:center}
 body.nopy rt{display:none}
+.hzlink{cursor:pointer;display:block;width:fit-content;border-bottom:3px dotted rgba(242,191,58,.7);padding-bottom:2px}
+.hzlink:hover{background:rgba(242,191,58,.15)}
 .idhz{display:inline-block;align-self:flex-start;background:rgba(242,191,58,.22);border:1px solid rgba(242,191,58,.6);border-radius:14px;padding:0 10px;margin:2px 0}
 .zw.zi{cursor:inherit;background:none!important}
 .tile .zh,.tile ruby{line-height:1.9}
@@ -340,6 +342,8 @@ const toneOf = s => { const m = s.match(/([1-5])$/); return m ? +m[1] : 5; };
 function pyEl(c, cls='py'){
   return h('div',{class:cls}, syls(c).map((s,i,a) => h('span',{class:'t'+toneOf(s)}, numToMark(s.toLowerCase()) + (i < a.length-1 ? ' ' : ''))));
 }
+/* big headword that opens the character-breakdown sheet when tapped */
+function hzLink(c, colour){ const el = hzEl(c, colour); el.classList.add('zw','hzlink'); el.dataset.w = c.h; el.title = 'Tap for the character breakdown'; return el; }
 function hzEl(c, colour){
   const ch = [...c.h], ss = syls(c), han = ch.filter(isCJK);
   const big = h('div',{class:'hz zh'+(ch.length > 4 ? ' long' : ''), lang:'zh'});
@@ -425,6 +429,7 @@ function touch(n){ getDoc(n).ts = Date.now(); dirty.add(n); lsSet(n, getDoc(n));
 function flush(){
   if (!db || !uid) return;
   for (const n of [...dirty]){
+    if (n === 'prof' && (!pulled || !S.prof.ob)) continue;
     dirty.delete(n);
     const body = JSON.parse(JSON.stringify(getDoc(n)));
     chains[n] = (chains[n] || Promise.resolve()).then(() => db.collection('data/users/'+uid).doc(n).set(body))
@@ -438,6 +443,7 @@ function mergeIn(n, remote){
   if (!remote) return false;
   const local = getDoc(n);
   if (n.startsWith('srs')) { const m = mergeSrs(local, remote); const changed = JSON.stringify(m.c) !== JSON.stringify(remote.c||{}); setDoc(n, m); return changed; }
+  if (n === 'prof' && remote.ob && !local.ob) { setDoc(n, {...local, ...remote}); return false; }
   if ((remote.ts||0) >= (local.ts||0)) { setDoc(n, {...local, ...remote}); return false; }
   return true;
 }
@@ -481,7 +487,8 @@ const active = k => { const d = S.prof.days[k]; return d && ((d.r||0) + (d.n||0)
 /* streak freezes: an inventory (starts at 2, buy more with bananas). A missed day is covered automatically
    if you have enough freezes for the whole gap. Days before this feature existed keep the old free weekly freeze. */
 const FRZ_COST = 10, FRZ_MAX = 5;
-function frzInit(){ const P = S.prof; if (P.frz == null){ P.frz = 2; P.frzUsed = {}; P.frzStart = dayKey(); touch('prof'); } return P; }
+let pulled = false;   /* true once cloud progress has loaded (or there is no cloud): never write the profile before that */
+function frzInit(){ const P = S.prof; if (P.frz == null){ P.frz = 2; P.frzUsed = P.frzUsed || {}; P.frzStart = P.frzStart || dayKey(); } return P; }
 function streakInfo(){
   const P = frzInit(), t = Date.now(), cov = k => active(k) || !!P.frzUsed[k];
   let s = 0, lastFreeze = -99, i = 0, froze = 0;
@@ -490,7 +497,7 @@ function streakInfo(){
     const k = dayKey(t - i*DAY);
     if (active(k)) { s++; continue; }
     if (P.frzUsed[k]) { froze++; continue; }
-    if (k >= P.frzStart){
+    if (k >= P.frzStart && pulled && P.ob){
       let g = 0; while (g <= P.frz && !cov(dayKey(t - (i+g)*DAY))) g++;
       if (g >= 1 && g <= P.frz && cov(dayKey(t - (i+g)*DAY))){
         for (let j = 0; j < g; j++) P.frzUsed[dayKey(t - (i+j)*DAY)] = 1;
@@ -702,6 +709,7 @@ let tutAuto = false;
 function render(){
   view.replaceChildren();
   const st = streakInfo(); $('#streak').textContent = '🔥 ' + st.s;
+  if (!S.prof.ob && !pulled) return view.append(h('div',{class:'center',style:'margin-top:60px'}, h('div',{class:'duo',style:'justify-content:center'}, mk('m',90,'hop'), mk('j',96,'idle')), h('p',{class:'mute'}, '正在找你的进度… Loading your progress')));
   if (!S.prof.ob) return vOnboard();
   ({today:vToday, session:vSession, use:vUse, lib:vLib, me:vMe, word:vWord}[tab] || vToday)();
   if (S.prof.ob && !S.prof.tutDone && !tutAuto && tab === 'today' && !session){ tutAuto = true; setTimeout(() => { if (!session && !$('#tut') && !S.prof.tutDone) startTutorial(); }, 700); }
@@ -1002,7 +1010,7 @@ function vSession(){
       setTimeout(()=>{ inp.focus(); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !s.revealed){ e.preventDefault(); showProd(inp.value); } }); }, 30);
     }
   } else {
-    box.append(corner, h('div',{class:'kind annok'}, kind, ' · what does it mean?'), tag, hzEl(c, S.prof.colour && D <= 2));
+    box.append(corner, h('div',{class:'kind annok'}, kind, ' · what does it mean?'), tag, hzLink(c, S.prof.colour && D <= 2));
     if (D <= 1) box.append(pyEl(c));
     else if (D === 3) box.append(h('button',{class:'btn ghost', style:'align-self:flex-start', onclick:e=>{ e.currentTarget.replaceWith(pyEl(c)); s.hint = true; }}, 'Show pinyin (hint)'));
     if (D <= 2 || it.qc){
@@ -1074,7 +1082,7 @@ function vSession(){
 function introCard(box, c, corner, tag, who){
   const s = session, D = dl();
   box.append(corner, h('div',{class:'kind annok'}, 'NEW · ', who === 'j' ? 'Jumbongki’s word' : 'Mongki’s word'), tag,
-    hzEl(c, S.prof.colour && D <= 3), pyEl(c), h('div',{class:'en'}, c.e),
+    hzLink(c, S.prof.colour && D <= 3), pyEl(c), h('div',{class:'en'}, c.e),
     c.o ? h('p',{class:'small mute',style:'margin:0'}, c.o) : null,
     c.c ? h('p',{class:'small zh',style:'margin:0'}, '释义：', c.c) : null,
     c.m ? h('div',{class:'res'}, '💡 ', c.m) : null);
@@ -2048,7 +2056,7 @@ function vDetail(k){
   const st = stOf(k+'r'), sp = stOf(k+'p'), who = ownerOf(c);
   view.append(h('button',{class:'btn soft', onclick:()=>{ const b = lastNav; lastNav = null; b && b.tab !== 'session' && !(b.tab === 'lib' && b.sub && b.sub.detail) ? go(b.tab, b.sub) : go('lib'); }}, lastNav && lastNav.tab !== 'lib' ? '← Back' : '← Words'),
     h('div',{class:'flash',style:'min-height:0'}, h('div',{class:'corner'}, icon('spk','Play', ()=>speakCard(c)), icon('slow','Slow', ()=>speakCard(c,true))),
-      h('div',{class:'kind annok'}, TYPE[c.t], ' · ', LV[c.L].zh, c.b ? ' · '+c.b : ''), hzEl(c, S.prof.colour), pyEl(c), h('div',{class:'en'}, c.e), c.c ? h('p',{class:'small zh annok'}, '释义：', c.c) : null,
+      h('div',{class:'kind annok'}, TYPE[c.t], ' · ', LV[c.L].zh, c.b ? ' · '+c.b : ''), hzLink(c, S.prof.colour), pyEl(c), h('div',{class:'en'}, c.e), c.c ? h('p',{class:'small zh annok'}, '释义：', c.c) : null,
       h('p',{class:'small mute'}, st ? `Meaning: next in ${fmtIvl(Math.max(0,st[2]-Date.now()))} · ${st[3]} reviews` : S.cust.kn[k] ? 'Marked known' : 'Not learned yet', sp ? ` · Saying it: next in ${fmtIvl(Math.max(0,sp[2]-Date.now()))}` : '')));
   const ex = h('div'); view.append(ex);
   if (exGet(c)) ex.append(exampleUI(c));
@@ -2131,18 +2139,18 @@ async function boot(){
   rebuildDeck(BASE); render(); setSync('This device'); initAnnotator(); initPop();
   loadLevel(Math.min(dl(), 5));
   const cl = window.claude && window.claude.use ? window.claude : null;
-  if (!cl) { setSync('Saved on this device'); return; }
+  if (!cl) { pulled = true; setSync('Saved on this device'); render(); return; }
   const [d, u, sm, t, dc_] = await Promise.all(['db','user','sample','tts','dictation'].map(n => cl.use(n).catch(()=>null)));
   sample = sm; tts = t; dict = dc_;
   if (d && u){
     try { uid = await u.id(); } catch {}
     if (uid){
       db = d; setSync('Syncing…');
-      const timer = setTimeout(()=>setSync('Offline: saved here'), 10000);
-      try { await pull(); clearTimeout(timer); setSync('Synced ✓'); rebuildDeck(BASE); if (tab !== 'session' && sub !== 'chatview') render(); flush(); }
-      catch { clearTimeout(timer); setSync('Offline: saved here'); }
-    } else setSync('Saved on this device');
-  } else setSync('Saved on this device');
+      const timer = setTimeout(()=>{ setSync('Offline: saved here'); if (!pulled){ pulled = true; render(); } }, 10000);
+      try { await pull(); pulled = true; clearTimeout(timer); setSync('Synced ✓'); rebuildDeck(BASE); if (tab !== 'session' && sub !== 'chatview') render(); flush(); }
+      catch { clearTimeout(timer); pulled = true; setSync('Offline: saved here'); render(); }
+    } else { pulled = true; setSync('Saved on this device'); render(); }
+  } else { pulled = true; setSync('Saved on this device'); render(); }
   if (tab === 'use') render();
 }
 async function loadDeck(){ return await (await fetch('deck.json')).json(); }
