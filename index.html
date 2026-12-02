@@ -717,7 +717,11 @@ function vOnboard(){
       say('j', h('p',null,'And I am Jumbongki, 吗喽老猴总. Same family. Business Chinese, 成语, formal emails. I will be reviewing your performance.')),
       say('m', h('p',null,'Don’t worry, he’s soft inside. 他是毛绒的。 (Tap our faces any time to read our backstories!) First, what should we call you?')),
       h('input',{class:'txt', placeholder:'Your name', value:d.name, oninput:e=>{ d.name = e.target.value; $('#obn').disabled = !d.name.trim(); }}),
-      h('div',{class:'row',style:'margin-top:16px'}, h('button',{class:'btn big grow', id:'obn', disabled:!d.name.trim(), onclick:()=>{ ob.step++; render(); }}, 'Next →')));
+      h('div',{class:'row',style:'margin-top:16px'}, h('button',{class:'btn big grow', id:'obn', disabled:!d.name.trim(), onclick:()=>{ ob.step++; render(); }}, 'Next →')),
+      h('div',{class:'card',style:'margin-top:16px'}, h('b',null,'Already learning here?'),
+        h('p',{class:'small mute',style:'margin:4px 0 8px'}, db ? 'Your progress is being loaded from your Claude account.' : 'This device can’t see your Claude account, so it starts empty. If you have a backup file (Me → Download backup, on the device that has your progress), load it here.'),
+        h('button',{class:'btn soft noann', onclick:()=>$('#imp0').click()}, '⬆ Load a backup'),
+        h('input',{type:'file', id:'imp0', accept:'.json,application/json', style:'display:none', onchange:importProgress})));
   } else if (ob.step === 1){
     wrap.append(say('m', h('p',null,`Hi ${d.name}! What do you want Chinese for? Pick all that apply.`)), chips(GOALS, d.goals, true),
       say('j', h('p',{class:'small'},'This decides the mix: business terms, 成语 and everyday words.')), nav(d.goals.length > 0));
@@ -1212,8 +1216,11 @@ setInterval(() => {
 /* daily quests + chest */
 const QUESTS = [
   {id:'t', zh:'学习五分钟', en:'Study 5 minutes', cur:() => dayRec().t || 0, goal:300, show:v => fmtT(v) + ' / 5 min'},
-  {id:'r', zh:'回答十五张卡', en:'Answer 15 cards', cur:() => dayRec().r || 0, goal:15, show:(v,g) => Math.min(v,g) + ' / ' + g},
+  {id:'r', zh:'回答今天的卡', en:'Answer up to 15 cards', cur:() => dayRec().r || 0, goal:15, cap:() => (dayRec().r || 0) + cardsLeft(), show:(v,g) => g ? Math.min(v,g) + ' / ' + g : 'all caught up ✓'},
   {id:'u', zh:'一个练习', en:'One practice task', cur:() => dayRec().u || 0, goal:1, show:(v,g) => Math.min(v,g) + ' / ' + g}];
+/* a quest must always be achievable: never ask for more cards than there are today */
+const cardsLeft = () => { const p = planToday(); return p.revs.length + p.prodNew.length + p.fresh.length + p.qc.length; };
+const qGoal = q => q.cap ? Math.max(0, Math.min(q.goal, q.cap())) : q.goal;
 function claimChest(){
   const g = G(); if (g.q.d === dayKey() && g.q.c) return;
   g.q = {d:dayKey(), c:1}; const n = 2 + Math.floor(Math.random()*3), gold = Math.random() < 0.25;
@@ -1221,11 +1228,11 @@ function claimChest(){
   confetti(gold ? '🌟🍌✨' : '🎁🍌'); toast(gold ? `Golden banana! 🌟 +${n+5} 🍌` : `Chest opened: +${n} 🍌`); gameCheck(); render();
 }
 function questCard(){
-  const g = G(), done = QUESTS.map(q => q.cur() >= q.goal), all = done.every(Boolean), claimed = g.q.d === dayKey() && g.q.c;
+  const g = G(), goals = QUESTS.map(qGoal), done = QUESTS.map((q,i) => q.cur() >= goals[i]), all = done.every(Boolean), claimed = g.q.d === dayKey() && g.q.c;
   const ri = rankIdx(g.xp), r = RANKS[ri], nx = RANKS[ri+1], pct = nx ? (g.xp - r[0]) / (nx[0] - r[0]) * 100 : 100;
   return h('div',{class:'card quest'},
     h('div',{class:'row'}, h('b',null, '今日任务 Daily quests'), h('span',{class:'grow'}), h('span',{class:'small mute'}, `${done.filter(Boolean).length}/3`)),
-    QUESTS.map((q,i) => h('div',{class:'q'+(done[i] ? ' ok' : '')}, h('span',{class:'ck'}, done[i] ? '✓' : ''), h('span',{class:'grow'}, h('span',{class:'zh'}, q.zh), ' ', h('span',{class:'small mute'}, q.en)), h('span',{class:'small mute'}, q.show(q.cur(), q.goal)), h('div',{class:'bar'}, h('i',{style:`width:${Math.min(100, q.cur()/q.goal*100)}%`})))),
+    QUESTS.map((q,i) => h('div',{class:'q'+(done[i] ? ' ok' : '')}, h('span',{class:'ck'}, done[i] ? '✓' : ''), h('span',{class:'grow'}, h('span',{class:'zh'}, q.zh), ' ', h('span',{class:'small mute'}, q.en)), h('span',{class:'small mute'}, q.show(q.cur(), goals[i])), h('div',{class:'bar'}, h('i',{style:`width:${goals[i] ? Math.min(100, q.cur()/goals[i]*100) : 100}%`})))),
     all ? (claimed ? h('p',{class:'small mute',style:'margin:8px 0 0'}, '🎁 Chest opened today. See you tomorrow!') : h('button',{class:'btn big ban',style:'margin-top:8px;width:100%', onclick:claimChest}, '🎁 Open today’s chest')) : h('p',{class:'small mute',style:'margin:8px 0 0'}, 'Finish all three for a surprise chest. Surprises are part of the fun.'),
     h('div',{class:'rank'}, h('span',{class:'ri'}, r[3]), h('div',{class:'grow'}, h('div',{class:'small'}, h('b',null, r[1]), ' ', r[2], nx ? h('span',{class:'mute'}, `  ·  ${g.xp} / ${nx[0]} XP to ${nx[1]}`) : h('span',{class:'mute'}, `  ·  ${g.xp} XP (top rank!)`)), h('div',{class:'bar'}, h('i',{style:`width:${pct}%`})))));
 }
@@ -2107,7 +2114,7 @@ function importProgress(e){
   r.onload = () => { try {
     const j = JSON.parse(r.result); if (j.app !== 'mongki-zh' || !j.docs) throw 0;
     if (!confirm('Replace the progress on this device with the backup?')) return;
-    for (const [n,v] of Object.entries(j.docs)){ if (!DOCS.includes(n)) continue; setDoc(n, v); lsSet(n, v); }
+    for (const [n,v] of Object.entries(j.docs)){ if (!DOCS.includes(n)) continue; setDoc(n, v); touch(n); }
     rebuildDeck(BASE); toast('Backup restored'); render();
   } catch { toast('That file isn’t a Mongki backup.'); } };
   r.readAsText(f);
@@ -2115,6 +2122,8 @@ function importProgress(e){
 
 /* ---------- boot ---------- */
 let BASE = [];
+/* tiny read-only hook for the automated tests (only with ?test in the URL) */
+if (/[?&]test\b/.test(location.search)) window.__t = () => ({S, touch, render, go, planToday, rng, lvOf, setRange, streakInfo, dayKey, DAY, DECK, putSt, QUESTS, qGoal, cardsLeft, pulled});
 async function boot(){
   for (const n of DOCS){ const v = lsGet(n); if (v) setDoc(n, n.startsWith('srs') ? {ts:v.ts||0, c:v.c||{}} : {...getDoc(n), ...v}); }
   view.replaceChildren(h('div',{class:'center',style:'margin-top:60px'}, h('div',{class:'duo',style:'justify-content:center'}, mk('m',90,'hop'), mk('j',96,'idle')), h('p',{class:'mute'}, '猴子们正在准备… The monkeys are getting ready')));
