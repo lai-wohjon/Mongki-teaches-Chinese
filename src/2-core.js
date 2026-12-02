@@ -12,6 +12,7 @@ function h(tag, props, ...kids){
     else if (k === 'html') el.innerHTML = v;
     else if (k === 'style') el.setAttribute('style', v);
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value' && tag === 'textarea') el.value = v;   /* an attribute would be ignored: text vanished on every redraw */
     else if (k in el && typeof v !== 'string') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
