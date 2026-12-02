@@ -100,12 +100,14 @@ mark.hl{background:color-mix(in srgb,var(--banana) 55%,transparent);color:inheri
 /* difficulty range slider */
 .rng{background:var(--soft);padding:14px 12px 10px;border-radius:14px}
 .rtrack{position:relative;height:28px;margin:0 6%}
-.rbase,.rfill{position:absolute;top:12px;height:6px;border-radius:3px}.rbase{left:0;right:0;background:rgba(0,0,0,.1)}.rfill{background:var(--banana)}
+.rbase,.rfill{position:absolute;top:12px;height:6px;border-radius:3px}.rbase{left:0;right:0;background:rgba(128,128,128,.3)}.rfill{background:var(--banana)}
 .rtrack input{position:absolute;left:-3%;width:106%;top:0;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
 .rtrack input::-webkit-slider-runnable-track{background:none;height:28px}
 .rtrack input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:1px;border-radius:50%;background:var(--card);border:3px solid var(--banana);box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:grab}
 .rtrack input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--banana);cursor:grab}
 .rtrack input::-moz-range-track{background:none}
+.rtrack input.lo.same{transform:translateX(-11px)}.rtrack input.hi.same{transform:translateX(11px)}
+.rtrack input.lo::-webkit-slider-thumb{background:var(--banana)}.rtrack input.lo::-moz-range-thumb{background:var(--banana)}
 .rlabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:4px}
 .rlab{border:0;background:none;border-radius:10px;padding:6px 1px;cursor:pointer;font-size:11px;line-height:1.2;color:var(--mute)}
 .rlab b{display:block;font-family:var(--zh);font-size:15px;color:var(--mute)}
@@ -524,10 +526,12 @@ function quickChecks(n=3){
 function planToday(){
   const eod = endOfDay(), today = S.prof.days[dayKey()] || {};
   const due = [], prodNew = [];
+  const lo = rng()[0], keepEasy = S.prof.revEasy;
   for (const c of DECK){
     if (S.cust.sus[c.k] || longCustom(c)) continue;
+    if (!keepEasy && !c.src && lvOf(c) < lo) continue;   /* below your range: reviews paused (toggle in difficulty help) */
     for (const dir of ['r','p']){ const st = stOf(c.k+dir); if (st && st[2] <= eod) due.push({k:c.k, dir, due:st[2]}); }
-    if (!stOf(c.k+'p')) { const r = stOf(c.k+'r'); if (r && r[0] >= 2 && r[3] >= 2) prodNew.push({k:c.k, dir:'p', fresh:true}); }
+    if (!stOf(c.k+'p')) { const r = stOf(c.k+'r'); if (r && r[0] >= 2 && r[3] >= 2 && (c.src || inRng(c))) prodNew.push({k:c.k, dir:'p', fresh:true}); }
   }
   due.sort((a,b)=>a.due-b.due);
   const revs = due.slice(0, S.prof.maxRev);
@@ -769,6 +773,7 @@ function dialEl(onchange){
   const paint = () => { const x = +ins[0].value, y = +ins[1].value, lo = Math.min(x,y), hi = Math.max(x,y);
     fill.style.left = (lo-1)*25+'%'; fill.style.width = (hi-lo)*25+'%';
     labs.forEach((l,i) => l.classList.toggle('on', i+1 >= lo && i+1 <= hi));
+    ins[0].classList.toggle('same', x === y); ins[1].classList.toggle('same', x === y); ins[0].classList.add('lo'); ins[1].classList.add('hi');
     const HSK = ['','HSK 1–2','HSK 3–4','HSK 5–6','HSK 7–9 core','HSK 7–9 advanced']; out.textContent = lo === hi ? `Only ${LV[lo].en} · ${HSK[lo]}` : `${LV[lo].en} to ${LV[hi].en} · ${HSK[lo]} → ${HSK[hi]}`; };
   const save = () => { setRange(+ins[0].value, +ins[1].value); onchange ? onchange() : render(); };
   ins.forEach(i => { i.addEventListener('input', paint); i.addEventListener('change', save); });
@@ -780,7 +785,9 @@ function dialEl(onchange){
 function diffHelp(){
   return h('div',{class:'small mute rhelp'},
     h('p',null,'🎚️ Drag the two ends (or tap a level) to choose the range of ', h('b',null,'new'), ' flashcards. Pick one level, or a spread like Hard → Expert.'),
-    h('p',null,'🔁 Words you’ve already started still come back for review, whatever their level. When a new card is too easy, tap ✓ “I know this” and it never comes back.'),
+    h('p',null,'🔁 Reviews of words you started earlier that are ', h('b',null,'easier'), ' than your range are paused, so they stay out of the way. Words inside or above your range keep coming back for review. Pausing them means you could slowly forget them: switch reviews back on if you want to keep them fresh.'),
+    h('label',{class:'row',style:'gap:8px;cursor:pointer'}, h('input',{type:'checkbox', checked:!!S.prof.revEasy, onchange:e=>{ S.prof.revEasy = e.target.checked; touch('prof'); render(); }}), 'Keep reviewing easier words too'),
+    h('p',null,'✓ When a new card is too easy, tap “I know this” and it never comes back.'),
     h('p',null,'🧮 Very common words that HSK lists as advanced (like 之, 以, 第一) are counted as easier, so Hard really means hard.'));
 }
 function vToday(){
@@ -909,7 +916,7 @@ function vSession(){
   const tag = h('span',{class:'lv'}, `${TYPE[c.t]} · ${LV[lvOf(c)].zh}${c.b ? ' · '+c.b : ''}`);
   if (it.intro) return introCard(box, c, corner, tag, who);
   const prod = it.dir === 'p';
-  const kind = it.qc ? 'QUICK CHECK · gap finder' : it.learn ? 'FIRST RECALL' : it.fresh ? 'NOW SAY IT' : 'REVIEW';
+  const kind = it.qc ? 'QUICK CHECK · gap finder' : it.learn ? 'FIRST RECALL' : it.fresh ? 'NOW SAY IT · a word you can read' : 'REVIEW · a word you’ve started';
   s.revealed = false;
   if (prod){
     box.append(corner, h('div',{class:'kind annok'}, kind, ' · in Chinese?'), tag,
